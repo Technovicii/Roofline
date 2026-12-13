@@ -1,0 +1,8 @@
+* text=auto
+*.gd text eol=lf
+*.tscn text eol=lf
+*.cfg text eol=lf
+*.jpg binary
+*.hdr binary
+*.wav binary
+*.otf binary

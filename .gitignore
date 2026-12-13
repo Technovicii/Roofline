@@ -1,0 +1,14 @@
+﻿# 构建产物：体积超过 GitHub 单文件限制，改由 Releases 发布
+/Roofline.exe
+/Roofline.pck
+/*.zip
+# 编辑器 / 系统缓存
+.godot/
+.import/
+build/
+dist/
+exports/
+*.tmp
+*.log
+.DS_Store
+Thumbs.db

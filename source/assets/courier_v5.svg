@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+<!-- Original KITE race issue • heat transfers. No typeface or linked artwork. -->
+<g transform="translate(3 4)">
+ <path fill="#13202a" d="M17 4h188l34 37v193H3V17z"/>
+ <path fill="#31505b" d="M15 15h179l32 34v171H15z"/>
+ <path fill="#152833" d="M20 21h173l26 31v162H20z"/>
+ <path fill="#ebdfc3" d="m30 125 69-76 27 27-24 25-4-4-42 45zm39 29 87-98 53 60-25 26-26-34-62 71z"/>
+ <path fill="#f67b46" d="m118 163 36-39 37 39h-29l-9-10-10 10z"/>
+ <path fill="#7ca9a1" d="M37 193h162v6H37z"/>
+ <g fill="#fff6cf" transform="translate(269 10) skewX(-4)">
+  <path fill-rule="evenodd" d="M23 4h74l23 24v147l-20 20H25L3 174V27zm19 37v117h39V41z"/>
+  <path d="M132 4h105v33l-48 158h-43l49-154h-63z"/>
+ </g>
+ <path fill="#572221" d="M257 211h22v14h-22zm29 0h5v14h-5zm12 0h9v14h-9zm16 0h9v14h-9zm16 0h4v14h-4zm10 0h15v14h-15zm22 0h32v14h-32zm40 0h7v14h-7zm14 0h9v14h-9zm18 0h18v14h-18zm26 0h6v14h-6zm14 0h9v14h-9z"/>
+</g>
+<g transform="translate(527 8)">
+ <path fill="#0c1a23" d="M0 12h472v170l-40 41H0z"/>
+ <path fill="none" stroke="#58747b" stroke-width="4" d="M12 24h448v153l-32 34H12z"/>
+ <path fill="#e56029" d="M23 35h17v165H23zM65 71v-8h164v8z"/>
+ <path fill="#e9e0ca" d="M65 93h16v26l23-26h21l-29 30 28 36h-20l-23-29v29H65zM131 93h15v66h-15zm24 0h52v15h-19v51h-15v-51h-18zm59 0h50v14h-35v11h29v14h-29v12h35v15h-50z"/>
+ <path fill="#63aaab" d="M68 175h101v6H68zm107 0h18v6h-18zm25 0h5v6h-5zm12 0h50v6h-50z"/>
+ <path fill="#cee5d8" d="m284 140 59-70 20 23-15 17-6-6-39 48zm35 18 71-85 53 66-19 15-34-38-51 60z"/>
+ <path fill="#ed702c" d="m362 167 28-33 30 33z"/>
+</g>
+<!-- Strata repeated in unprinted areas. -->
+<g transform="translate(0 256)" fill="none" stroke="#dfdbbd" stroke-width="3.2" opacity=".9">
+ <path d="M-8 19c214-16 293 44 318 123s230 165 273 50S849 44 1060 65"/>
+ <path d="M-8 42c214-16 280 47 306 127s236 190 314 28 235-105 448-101"/>
+ <path d="M-8 66c214-16 253 54 292 127s229 222 356 7 210-49 422-70"/>
+ <path d="M-8 94c217-20 239 54 275 128s243 215 372 27 194-60 421-89"/>
+ <path d="M-8 125c217-20 210 47 258 127s223 205 394 38 167-56 416-89"/>
+ <path d="M-8 155c189-20 203 61 243 125s191 195 403 64 196-70 422-112"/>
+ <path d="M-8 192c189-20 195 111 239 144s153 154 421 40 196-70 408-112"/>
+ <path d="M-8 235c165-8 159 156 232 170s54 165 397 45S933 329 1060 302"/>
+ <path d="M-8 286c118-21 144 190 215 202s147 111 385 35 273-152 468-189"/>
+ <path d="M-8 329c118-21 133 228 212 237s191 82 351 26 374-210 505-219"/>
+ <path d="M-8 373c121 10 110 250 209 253s194 47 364 19 240-177 495-217"/>
+ <path d="M-8 416c65 39 117 250 199 258s179 52 364 15 301-170 505-188"/>
+ <path d="M-8 466c35 72 61 253 185 258s179 52 364 15 183-119 519-162"/>
+ <path d="M-8 515c35 72 61 253 185 258s169 63 353 16 225-99 530-150"/>
+ <path d="M609 795q164-89 451-96"/>
+</g></svg>

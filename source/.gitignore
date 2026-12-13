@@ -1,0 +1,11 @@
+.godot/
+.import/
+exports/
+build/
+dist/
+*.tmp
+*.log
+.DS_Store
+Thumbs.db
+/Roofline.exe
+/Roofline.pck
