@@ -218,6 +218,7 @@ func _launch(i: int, fresh: bool) -> void:
 	stage.process_mode = Node.PROCESS_MODE_PAUSABLE
 	game.add_child(stage)
 	data = source.build(stage)
+	preload("res://game/v7_works/rivets.gd").new().chapter(stage,i)
 	game.apply_scene_detail_profile()
 	if not data.has("gates") or data.gates.is_empty() or not data.has("spawn"):
 		push_error("Invalid chapter map: " + script_path)

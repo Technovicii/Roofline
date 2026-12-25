@@ -1,0 +1,146 @@
+{
+  "source": "Mapzen / Terrain Tiles (AWS) · USA / Terrarium z11",
+  "date": "2026-12-16",
+  "attribution": "United States 3DEP (formerly NED) and global GMTED2010 and SRTM terrain data courtesy of the U.S. Geological Survey.",
+  "provider": "https://registry.opendata.aws/terrain-tiles/",
+  "terms": "https://github.com/tilezen/joerd/blob/master/docs/attribution.md",
+  "files": [
+    {
+      "asset": "assets/cinema/terrain/harbor.glb",
+      "sha256": "2dcbaf70e14c47370e4661654bc3ffb985b4cab2c282efe4c1ae5b3087bd3f1b",
+      "bytes": 1563416
+    },
+    {
+      "asset": "assets/cinema/terrain/harbor_gradient.png",
+      "sha256": "c1f9de1f5d37c0e62831f81bbeb9cc1f6aa3e739f798d7120e3c411d3f13a514",
+      "bytes": 912902
+    },
+    {
+      "asset": "assets/cinema/terrain/market.glb",
+      "sha256": "e4cda471bf4eb6f0b0ce2fe544f7602ea5c1e4fc7887ab0a40de97f47e6fa7a4",
+      "bytes": 2106536
+    },
+    {
+      "asset": "assets/cinema/terrain/market_gradient.png",
+      "sha256": "671f837571ed4b51d2756d9b7aef17dcdf4b1f535dcea0365cead838c6b8b455",
+      "bytes": 1083386
+    },
+    {
+      "asset": "assets/cinema/terrain/skyline.png",
+      "sha256": "a30fb276de6cdd3ebef050bbb93c65cf542786d0e7773eeaf86d4b3bf3b165ae",
+      "bytes": 6139
+    },
+    {
+      "asset": "assets/cinema/terrain/source/bake.py",
+      "sha256": "7b5380394090c8b0b66624c17683f61f63699c8f1bf13db9da81ebd18e531a0d",
+      "bytes": 7990
+    },
+    {
+      "asset": "assets/cinema/terrain/source/harbor.blend",
+      "sha256": "89c55809433c868a401c25cd15b2c6a960a977d44e0c358e98a969839f2fc592",
+      "bytes": 1899073
+    },
+    {
+      "asset": "assets/cinema/terrain/source/market.blend",
+      "sha256": "5e87c6137fa4646dcd97dea6970cd5a34b875d27f4088ee22ae7fa0af2cfd4b8",
+      "bytes": 2088630
+    },
+    {
+      "asset": "assets/cinema/terrain/source/relief.py",
+      "sha256": "d61d56d8a27222c59d409958c08e2afa11476c111f03658c164fc9251b13b47a",
+      "bytes": 5673
+    },
+    {
+      "asset": "assets/cinema/terrain/source/station.blend",
+      "sha256": "7d78db167b0674584f5f5dd6584464a9b491d99c5a591dab166532dd75fc5eed",
+      "bytes": 2055091
+    },
+    {
+      "asset": "assets/cinema/terrain/source/tile_334_705.png",
+      "sha256": "ffe9fb8cc8906d695291eaa751e71b002d7d3ea7e395a653b1a8a4532756fcdc",
+      "bytes": 149026,
+      "origin": "https://elevation-tiles-prod.s3.amazonaws.com/terrarium/11/334/705.png"
+    },
+    {
+      "asset": "assets/cinema/terrain/source/tile_334_706.png",
+      "sha256": "d733617a6117d3d279edd6fe59680aa7d7b32705ac7c90d597a1f3667643257d",
+      "bytes": 148470,
+      "origin": "https://elevation-tiles-prod.s3.amazonaws.com/terrarium/11/334/706.png"
+    },
+    {
+      "asset": "assets/cinema/terrain/source/tile_335_705.png",
+      "sha256": "f567aaa961480cdb7d7d752024aa55599a49b235b848507b95c6bb4b9ba1b473",
+      "bytes": 141970,
+      "origin": "https://elevation-tiles-prod.s3.amazonaws.com/terrarium/11/335/705.png"
+    },
+    {
+      "asset": "assets/cinema/terrain/source/tile_335_706.png",
+      "sha256": "71625795e998bdfa10cacc8ec752d9e3e00d70396b1d8471d5d73d1a9ce20bae",
+      "bytes": 147239,
+      "origin": "https://elevation-tiles-prod.s3.amazonaws.com/terrarium/11/335/706.png"
+    },
+    {
+      "asset": "assets/cinema/terrain/source/tile_343_791.png",
+      "sha256": "680b2ca0a6deb3be561bf5a13344caa789dbbe24d06d49226f452642f074c201",
+      "bytes": 140859,
+      "origin": "https://elevation-tiles-prod.s3.amazonaws.com/terrarium/11/343/791.png"
+    },
+    {
+      "asset": "assets/cinema/terrain/source/tile_343_792.png",
+      "sha256": "8b79fb26c98ed3915a516691dd6ed15f8ca7ecccb8866daada5ff7ac9c9115d1",
+      "bytes": 139525,
+      "origin": "https://elevation-tiles-prod.s3.amazonaws.com/terrarium/11/343/792.png"
+    },
+    {
+      "asset": "assets/cinema/terrain/source/tile_344_791.png",
+      "sha256": "d446bc9f21a89d084254027e11a5a760496ead8d2f0c39ae73385b9267c10bfc",
+      "bytes": 143722,
+      "origin": "https://elevation-tiles-prod.s3.amazonaws.com/terrarium/11/344/791.png"
+    },
+    {
+      "asset": "assets/cinema/terrain/source/tile_344_792.png",
+      "sha256": "41908b77f8d5a518076dd39dca529d9d674eed9ff5edecd86c5c14f780600d29",
+      "bytes": 140967,
+      "origin": "https://elevation-tiles-prod.s3.amazonaws.com/terrarium/11/344/792.png"
+    },
+    {
+      "asset": "assets/cinema/terrain/source/tile_393_746.png",
+      "sha256": "5e95a1440bb80c9cc886869f57973e9fe5b0ef03cfea21c0e9de22b0bd3c9ca2",
+      "bytes": 146552,
+      "origin": "https://elevation-tiles-prod.s3.amazonaws.com/terrarium/11/393/746.png"
+    },
+    {
+      "asset": "assets/cinema/terrain/source/tile_393_747.png",
+      "sha256": "ef68d3e4b67f493c62b2a82058a91638470265f40dcca1be132490e5fcc478d7",
+      "bytes": 137456,
+      "origin": "https://elevation-tiles-prod.s3.amazonaws.com/terrarium/11/393/747.png"
+    },
+    {
+      "asset": "assets/cinema/terrain/source/tile_394_746.png",
+      "sha256": "22cbb6754bc3d21b930845b2d9a5798c0f90b43e0cc0e4903423a0a645a16748",
+      "bytes": 112822,
+      "origin": "https://elevation-tiles-prod.s3.amazonaws.com/terrarium/11/394/746.png"
+    },
+    {
+      "asset": "assets/cinema/terrain/source/tile_394_747.png",
+      "sha256": "0b99775c859eae7ae2a88b9b93a565b23f142d457db536597db852228bf8f308",
+      "bytes": 121758,
+      "origin": "https://elevation-tiles-prod.s3.amazonaws.com/terrarium/11/394/747.png"
+    },
+    {
+      "asset": "assets/cinema/terrain/source/waterline.py",
+      "sha256": "ccd558d2e48953f9b0e31ce62b2a978483546ab5486b5275b67dd2654e8ef275",
+      "bytes": 2337
+    },
+    {
+      "asset": "assets/cinema/terrain/station.glb",
+      "sha256": "b6e365c727f341cf5c01809ffa0dbc1da39591c5b0fef4bd4879efc5805d849d",
+      "bytes": 2065608
+    },
+    {
+      "asset": "assets/cinema/terrain/station_gradient.png",
+      "sha256": "31c2bbfbbd3105dd5359d7e4c6b038ba798d284f1e988fea9e5d8ed0479dc577",
+      "bytes": 1056010
+    }
+  ]
+}

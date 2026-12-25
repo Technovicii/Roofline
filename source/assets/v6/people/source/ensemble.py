@@ -1,4 +1,4 @@
-"""Yanhui / the people who stayed. Authored in millimetres, +Y faces the camera.
+"""ROOFLINE V7 • After rainfall / the people who stayed. Authored in millimetres, +Y faces the camera.
 Blender 4.3: blender -b --factory-startup -t 2 -P ensemble.py [-- xuyao ...]
 Default rebuilds all actors, including their placement in the editable studio.
 """
@@ -40,9 +40,21 @@ class Part:
     def __init__(self,name,p=(0,0,0),parent=None):
         self.id=id+'_'+name; self.o=V(p); self.parent=parent
         self.v=[];self.f=[];self.c=[];self.smooth=[]
+        # A single OPAQUE material across parts. Fourth channel is a finish
+        # code, NOT coverage, consumed by the V7 inhabitant shader.
+        self.finish=[]
+        self.zone={'Head':1,'Eyes':3,'Lip':4}.get(name,0)
         cast.append(self)
     def vertex(self,p,c):
         self.v.append(tuple(V(p)*.001*scale));self.c.append(col(c))
+        finish=self.zone
+        if c in (metal,brass,'db9c54','dfb980','aaa9ad','d3d9d2','b7b7a0','c9d8e3'):
+            finish=5  # bronze / dull metal
+        elif c==skin:finish=1
+        elif c==hair:finish=2
+        elif c==shoe:finish=6
+        elif not finish and c==trim:finish=7
+        self.finish.append(finish)
         return len(self.v)-1
     def face(self,f,smooth=True):
         self.f.append(tuple(f));self.smooth.append(smooth)
@@ -73,6 +85,8 @@ class Part:
             rings.append(ring)
         self.skin(rings,c,True,smooth)
     def ball(self,p,rad,c,n=14,h=9,r=None,curve=1):
+        if max(rad)<2.1:n,h=6,3
+        elif max(rad)<8.1:n,h=min(n,9),min(h,5)
         x,y,z=rad
         rows=[]
         for j in range(h+1):
@@ -92,6 +106,10 @@ class Part:
             rings.append(loop)
         self.skin(rings,c,True,False)
     def tube(self,points,w,c,n=8,aspect=1,guide=None,twist=0):
+        width=max(w) if isinstance(w,(list,tuple)) else w
+        if width<2.3:n=min(5,n)
+        elif width<6:n=min(6,n)
+        elif width<13.:n=min(8,n)
         points=list(map(V,points)); rings=[]
         up=V(guide or (1,0,0))
         for i,p in enumerate(points):
@@ -154,7 +172,7 @@ def bake_cast():
                 vis=1.-min(.57,.66*ao/nr)
                 if part.id.endswith('_Head'):vis=.48+.52*vis
                 if part.id.endswith(('_Eyes','_Lip')):vis=.85+.15*vis
-            rgba.extend((*light(part.c[i],vis),1.))
+            rgba.extend((*light(part.c[i],vis),.0625*(1+part.finish[i])))
         attr.data.foreach_set('color',rgba)
         mesh.update()
     bpy.ops.object.select_all(action='DESELECT')
@@ -163,7 +181,7 @@ def bake_cast():
     bpy.ops.export_scene.gltf(filepath=str(ROOT/(id+'.glb')),use_selection=True,export_format='GLB',
         export_image_format='NONE',export_animations=False,export_normals=True,export_texcoords=False,
         export_tangents=False,export_yup=True,export_vertex_color='ACTIVE',export_materials='EXPORT',
-        export_extras=False,export_apply=False,export_copyright='ROOFLINE • Yanhui | The people who stayed')
+        export_extras=False,export_apply=False,export_copyright='ROOFLINE V7 • Yanhui | After rainfall')
     cast[0].obj.location.x += index*.82-4.1
 # stature / build / face width / jaw / complexion / hair / eye / coat / trim / trousers / oxford / accent
 DATA={
@@ -223,16 +241,20 @@ def face():
     orbital={'linran':.93,'gubo':1.22,'florist':1.2,'aqi':.91,'zhou':.89}.get(id,1.)
     def relief(x,z):
         X=abs(x)
-        orbit=-4.3*orbital*exp(-((X-31)/19)**2-((z-106)/13.)**2)
-        brow=(3.0 if man else 1.38)*exp(-((X-29)/26)**2-((z-124)/9)**2)
-        cheek=4.7*cheek_mass*exp(-((X-41)/23)**2-((z-84)/17)**2)
+        orbit=-5.5*orbital*exp(-((X-31)/19)**2-((z-106)/13.)**2)
+        brow=(3.43 if man else 1.61)*exp(-((X-29)/26)**2-((z-124)/9)**2)
+        cheek=5.23*cheek_mass*exp(-((X-41)/23)**2-((z-84)/17)**2)
         plane=3.1*exp(-(X/26)**2-((z-41)/16)**2)
         chin=(4.3 if man else 2.7)*exp(-(X/22)**2-((z-17)/11)**2)
         filtrum=-1.05*exp(-(X/2.8)**2-((z-52)/8.4)**2)
         nasal_bridge=bridge*10.4*exp(-(X/10.0)**2-((z-91)/28.6)**2)
-        tip=(11.8*bridge)*exp(-(X/8.0)**2-((z-73)/8.8)**2)
+        tip=(12.4*bridge)*exp(-(X/8.0)**2-((z-73)/8.8)**2)
         ala=7.0*exp(-((X-ala_width)/4.6)**2-((z-68)/4.5)**2)
-        return orbit+brow+cheek+plane+nasal_bridge+tip+ala+chin+filtrum
+        labial_fold=-1.75*exp(-((X-20.)/5.1)**2-((z-42.)/5.8)**2)
+        chin_fold=-2.3*exp(-(X/16.)**2-((z-28.)/6.)**2)
+        ala_crease=-1.95*exp(-((X-ala_width-4.)/4.)**2-((z-69.)/6.)**2)
+        age_plane=-(2.08 if old else .72)*exp(-((X-42.)/11.)**2-((z-64.)/14.)**2)
+        return orbit+brow+cheek+plane+nasal_bridge+tip+ala+chin+filtrum+labial_fold+chin_fold+ala_crease+age_plane
     def depth(x,z):
         w,d,y=lerp_table(profile,z)
         a=max(.0,1.-abs(x/w)**(2/.87))**.435
@@ -270,12 +292,36 @@ def face():
             return F(s*x,z,1.03+3.2*max(0,1-q*q-((z-106)/9.7)**2)+ex)
         def eyelid(t,top=True):
             return 106+tilt*t+((he if top else -he*.72)*max(0.,1.-t*t)**.76)
-        ts=[j/16*2-1 for j in range(17)]
-        for j,t in enumerate(ts[:-1]):
-            u=ts[j+1]
-            pts=[E(cx+k*we,eyelid(k,tb)) for k,tb in ((t,False),(t,True),(u,True),(u,False))]
-            ix=[eyes.vertex(P(*p),'f5e8d9') for p in pts]
-            eyes.face(ix if s==1 else ix[::-1])
+        ts=[j/16*1.998-.999 for j in range(17)]
+        dome=[]
+        for j,t in enumerate(ts):
+            x=cx+t*we
+            l,u=eyelid(t,False),eyelid(t,True)
+            ring=[]
+            for q in [0.,.25,.58,.83,1.]:
+                shade_eye=tint('faebdf','b47668',.32*abs(t)**4+.12*abs(q-.42))
+                ring.append(eyes.vertex(P(*E(x,mix(l,u,q))),shade_eye))
+            if dome:
+                eyes.join(dome,ring,True,False) if s==1 else eyes.join(ring,dome,True,False)
+            dome=ring
+        # Two paper-thin lids, shaped around the aperture on the face.
+        # Attach dark margins to Eyes; outer fold stays with Head.
+        for upper in (True,False):
+            d=1 if upper else -1
+            rings=[]
+            for t in ts:
+                x=cx+t*we;z=eyelid(t,upper);st=(1-t*t)**.6
+                rt=[]
+                for h,dz in [(0.,.01),(.31,.31),(.76,.16),(1.,-.18)]:
+                    zz=z+d*h*st*(4.4 if upper else 3.5)
+                    ep=E(x,z,.1)
+                    pt=P(s*x,mix(ep[1],depth(x*s,zz),h)+dz,zz)
+                    c=tint(skin,'863e30',.22*(1.-h))
+                    rt.append(head.vertex(pt,c))
+                if rings:
+                    if s*d<0:head.join(rt,rings,True,False)
+                    else:head.join(rings,rt,True,False)
+                rings=rt
         edge=tint(hair,'211923',.73)
         for upper in [False,True]:
             radii=[(.63 if upper else .29)+(.82 if upper else .30)*(1-t*t) for t in ts]
@@ -304,6 +350,12 @@ def face():
         brow_pitch={'xuyao':1.6,'linran':-.92,'shenheng':1.3,'aqi':-2.2,'gubo':-2.1,'mother':-2.5,'father':-1.25,'boss':-1.3,'zhou':1.95}.get(id,-.67)
         brow=[F(s*(cx+t*21),124+dz+brow_pitch*t+4.17*(1.-(t-.14)**2),1.2) for t in ts2]
         line(brow,[.29+(2.65 if man else 1.9)*(1.0-t*t)**.31*(1.-t*.36) for t in ts2],light(hair,.79),8,aspect=1.45)
+        for i in range(6):
+            k=-.85+.26*i
+            z=124+dz+brow_pitch*k+4.17*(1.-(k-.14)**2)
+            x=s*(cx+k*21)
+            line([F(x,z-.8,2),F(x+s*1.7,z+2.8,2.48),F(x+s*4.03,z+3.,2)], [.32,.53,.12],light(hair,1.18),5)
+        line([F(s*(cx+t*we),eyelid(t,False)-2.33,1.1)for t in ts2],[.16+.3*(1.-t*t)for t in ts2],light(skin,1.16),5)
         if old:
             # thinning combed eyebrows and shallow marionette folds
             line([F(s*(cx+t*21),125.48+dz+brow_pitch*t+4.0*(1.-(t-.14)**2),2.0) for t in ts2],.49,light(hair,1.15),6)
@@ -335,15 +387,18 @@ def face():
     lip=tint(skin,'ad474a',.27 if man else .55)
     smile={'xuyao':2.55,'linran':3.5,'shenheng':-1.5,'aqi':1.45,'gubo':.1,'worker':-1.,'zhou':3.,'boss':3.8,'florist':2.4,'father':.08,'mother':-1.}.get(id,1.)
     w={'boss':24,'aqi':16.1,'linran':20.1,'gubo':23.7,'mother':18.,'zhou':21.}.get(id,22 if man else 19.4)
-    ts=[j/12-1 for j in range(25)]
-    for k in (-1,1,0):
-        pts=[];r=[]
+    ts=[j/12.-1. for j in range(25)]
+    def meet(t):return 42+smile*t*t+(.64 if id in ['xuyao','zhou'] else .13)*t-.55*sin(abs(t)*pi)
+    for k in (-1,1):
+        rings=[]
         for t in ts:
-            z=42+smile*t*t+(.7 if id in ['xuyao','zhou'] else 0)*t
-            z+= (k*(2.3 if k<0 else 1.76)*(1-t*t)+(.92*sin(abs(t)*pi*1.71) if k==1 else 0))
-            pts.append(F(t*w,z,1.25+(1.-t*t)*(1.53 if not k else .95)))
-            r.append(.28+((1.45 if k>0 else 1.84) if k else .78)*(1.-t*t)**.55)
-        line(pts,r,light(lip,.85 if k>0 else 1.14) if k else '632e2f',7,mouth)
+            z=meet(t)
+            r=(1.-t*t)**.55+.008
+            height=k*(4.77 if k<0 else 3.4+1.53*exp(-((abs(t)-.26)/.23)**2))
+            ring=[P(*F(t*w,z+q*height*r,.33+offset*r))for q,offset in [(0.,2.93),(.37,3.1),(.73,2.18),(1.,.12),(.7,-.68),(.13,-.68)]]
+            rings.append(ring)
+        mouth.skin(rings if k>0 else rings[::-1],lambda p,i,j: light(lip,.78 if k>0 else 1.14) if j<3 else tint(lip,skin,.48))
+    line([F(t*w,meet(t),.7+3.21*(1.-t*t)**.55)for t in ts],[.16+.52*(1.-t*t)for t in ts],'652f31',6,mouth)
     if id in ['linran','boss','xuyao','zhou']:
         for s in (-1,1):
             ell(F(s*(w+1),42+smile,.75),(.85,.54,.96),tint(skin,'8c4238',.44),7,4)
@@ -352,10 +407,12 @@ def face():
             pts=[F(s*x,57-.009*x*x,4.75) for x in range(1,29,3)]
             line(pts,[2.5,3,4,4.4,4.6,4.3,4.2,3.9,2.9,.9],light(hair,.78),9,aspect=1.34)
         if id=='worker':
-            for j in range(115):
+            for j in range(57):
                 x=random.uniform(-37,37); z=random.uniform(9,22)+.012*x*x
                 ell(F(x,z,.58),(.69,.53,.81),tint(skin,hair,.46),6,4)
+    head.zone=2
     hairdo(P,ell,path,line)
+    head.zone=0
 def hairdo(P,ell,path,line):
     # The swept crown follows the ear line, then breaks into separately combed locks.
     raised= id in ['shenheng','gubo','boss','worker','father']
@@ -555,7 +612,9 @@ def torso():
     def sew(p,a,i):
         stretch=.86*sin(11*a+.002*p.z)+.59*sin(19*a-.011*p.z)
         wrinkle=(sin(29*a+.09*p.z)+sin(13*a-.04*p.z))*max(0,1-abs(p.z-1020)/156.)
-        k=stretch*1.65+wrinkle*3.85
+        offset=(1.2+1.25*sin(a*2+.45))*exp(-((p.z-1165.)/162.)**2)
+        k=stretch*1.85+wrinkle*4.05+offset*sin(a*6+.048*p.z+1.2*sin(3*a))
+        if i<3:k+=1.1*cos(5.*a+1.36*i)
         return (p.x+cos(a)*k,p.y+sin(a)*k,p.z+sin(a*9+.016*p.z)*(1.2 if i==0 else 3.8))
     def F(x,z,offset=0,side=1):
         _,ww,dd,y=shell(z)
@@ -620,6 +679,17 @@ def torso():
             C.box(F(s*127,1218,35),(31,8,7),metal,1,r=(0,-.08*s,-.53*s))
             C.tube([F(s*102,marks[-1][1],15),(s*102,0+lean*.5,top+4),(s*112,-55,top-5),(s*113,-116,1314)],18,c,12,aspect=.5)
     C.loft([shell(z) for z in seams],lambda p,i,j:light(coat,1.+.042*sin(.92*j+i*.7)+.031*sin(j*5.4)),32,.85,sew)
+    # Split back storm yoke with inset binding and visible return threading.
+    # These pieces do not tap into the gestures or change the speak threshold.
+    high=top-38;low=high-66;inset=31. if child else 33.
+    for d in (-1,1):
+        marks=[(d*2,low+1),(d*52,low+9),(d*101,low+29),(d*145,high-1)]
+        if build<.97:marks[-1]=(d*132,high-1)
+        C.tube([F(a,b,7,-1) for a,b in marks],[1.88,3.27,2.98,1.77],light(coat,.71),7,aspect=.83)
+        C.tube([F(a,b+3.2,8,-1) for a,b in marks],1.29,tint(coat,trim,.39),6,aspect=.84)
+        # Shoulder welt and small sleeve dart.
+        C.tube([F(d*118,top-40,6),F(d*126,top-72,8),F(d*139,top-112,7),F(d*141,top-149,5)], [1.12,2.1,2.4,1.31],light(coat,.64),6)
+        C.tube([F(d*115,top-40,6),F(d*122,top-72,8),F(d*135,top-112,7),F(d*137,top-149,5)], 1.06,tint(coat,trim,.37),5)
     # continuous neck and ribbed crew collar
     neck_hi=1541 if child else 1559
     nw=46 if man else (39 if not child else 41)
@@ -841,7 +911,7 @@ def legs():
         shin=Part(label+'Knee',(kx,ky,486),leg) if runner else body
         foot=Part(label+'Ankle',(ax,ay,103),shin) if runner else body
         def fold(p,a,i):
-            k=1.65*sin(a*9+p.z*.011)+2*sin(a*4-p.z*.05)
+            k=1.59*sin(a*9+p.z*.011)+2.6*sin(a*4-p.z*.045)+1.74*cos(8*a+p.z*.025)
             if p.z>740 or p.z<245 or 419<p.z<530:k+=2.0*sin(3*a+p.z*.079)
             return (p.x+cos(a)*k,p.y+sin(a)*k,p.z+sin(2*a+.31*i)*3.6)
         def cut(seq,part):
@@ -1003,6 +1073,9 @@ def prop(C,W):
             C.ball(pt(28-j*11,72,161),(19,19,20),'50505a')
         C.cord([pt(32,57,-31),pt(58,103,-201),pt(-31,91,-159),pt(15,54,-40)],3.,ink,6,steps=13)
     elif id=='aqi':
+        # 6.2: pass the letter to Lin Du without hiding the hand or
+        # chest. Keep the envelope at the wrist pivot on its own layer.
+        C=Part('Envelope',W,C)
         C.box(pt(58,68,32),(175,9,115),white,2)
         C.tube([pt(-29,74,84),pt(58,74,23),pt(145,74,84)],1.8,'c5a581',6)
         C.tube([pt(-29,74,-22),pt(27,74,36)],1.1,'c5a581',6)

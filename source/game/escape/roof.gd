@@ -180,6 +180,7 @@ func _hurdle(h: Dictionary) -> void:
 	var front := -float(h.z)
 	_solid(point,size)
 	if not low and not wall: _box(METAL,point,size,RUST)
+	cutwater.press.clasp(Vector3(h.x,h.base,front+.057),w,1.35 if wall else (.71 if low else high))
 	_box(METAL,Vector3(h.x,h.top-.074,point.z),Vector3(w+.025,.147,depth+.03),IRON)
 	_box(METAL,Vector3(h.x,h.base+.07,point.z),Vector3(w+.025,.14,depth+.03),IRON)
 	for side: int in [-1,1]:

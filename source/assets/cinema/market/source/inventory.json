@@ -1,0 +1,362 @@
+[
+  {
+    "part": "Quarter0",
+    "stop_m": 0,
+    "min_quality": 0,
+    "triangles": 268,
+    "cells": 15,
+    "instances": 131
+  },
+  {
+    "part": "Quarter1",
+    "stop_m": 0,
+    "min_quality": 0,
+    "triangles": 304,
+    "cells": 15,
+    "instances": 137
+  },
+  {
+    "part": "Quarter2",
+    "stop_m": 0,
+    "min_quality": 0,
+    "triangles": 346,
+    "cells": 16,
+    "instances": 124
+  },
+  {
+    "part": "Quarter3",
+    "stop_m": 0,
+    "min_quality": 0,
+    "triangles": 248,
+    "cells": 14,
+    "instances": 128
+  },
+  {
+    "part": "Quarter4",
+    "stop_m": 0,
+    "min_quality": 0,
+    "triangles": 342,
+    "cells": 14,
+    "instances": 133
+  },
+  {
+    "part": "Quarter5",
+    "stop_m": 0,
+    "min_quality": 0,
+    "triangles": 418,
+    "cells": 14,
+    "instances": 122
+  },
+  {
+    "part": "Quarter6",
+    "stop_m": 0,
+    "min_quality": 0,
+    "triangles": 238,
+    "cells": 16,
+    "instances": 130
+  },
+  {
+    "part": "Quarter7",
+    "stop_m": 0,
+    "min_quality": 0,
+    "triangles": 300,
+    "cells": 16,
+    "instances": 128
+  },
+  {
+    "part": "HallOfRain",
+    "stop_m": 0,
+    "min_quality": 0,
+    "triangles": 20538,
+    "cells": 3,
+    "instances": 4
+  },
+  {
+    "part": "BellNeedle",
+    "stop_m": 0,
+    "min_quality": 0,
+    "triangles": 10988,
+    "cells": 4,
+    "instances": 6
+  },
+  {
+    "part": "PineSchool",
+    "stop_m": 0,
+    "min_quality": 0,
+    "triangles": 4074,
+    "cells": 4,
+    "instances": 17
+  },
+  {
+    "part": "SleevedAqueduct",
+    "stop_m": 0,
+    "min_quality": 0,
+    "triangles": 1094,
+    "cells": 1,
+    "instances": 7
+  },
+  {
+    "part": "Mossbank0",
+    "stop_m": 0,
+    "min_quality": 0,
+    "triangles": 7128,
+    "cells": 1,
+    "instances": 1
+  },
+  {
+    "part": "Mossbank1",
+    "stop_m": 0,
+    "min_quality": 0,
+    "triangles": 7128,
+    "cells": 1,
+    "instances": 1
+  },
+  {
+    "part": "Mossbank2",
+    "stop_m": 0,
+    "min_quality": 0,
+    "triangles": 7128,
+    "cells": 1,
+    "instances": 1
+  },
+  {
+    "part": "Mossbank3",
+    "stop_m": 0,
+    "min_quality": 0,
+    "triangles": 7128,
+    "cells": 1,
+    "instances": 1
+  },
+  {
+    "part": "SlopeTrees0",
+    "stop_m": 0,
+    "min_quality": 0,
+    "triangles": 6,
+    "cells": 16,
+    "instances": 3177
+  },
+  {
+    "part": "SlopeTrees1",
+    "stop_m": 0,
+    "min_quality": 0,
+    "triangles": 6,
+    "cells": 16,
+    "instances": 1336
+  },
+  {
+    "part": "SlopeTrees2",
+    "stop_m": 0,
+    "min_quality": 0,
+    "triangles": 6,
+    "cells": 16,
+    "instances": 1282
+  },
+  {
+    "part": "ShopHerbs",
+    "stop_m": 115,
+    "min_quality": 1,
+    "triangles": 10608,
+    "cells": 1,
+    "instances": 1
+  },
+  {
+    "part": "ShopTea",
+    "stop_m": 115,
+    "min_quality": 1,
+    "triangles": 8136,
+    "cells": 1,
+    "instances": 1
+  },
+  {
+    "part": "ShopSilk",
+    "stop_m": 115,
+    "min_quality": 1,
+    "triangles": 7588,
+    "cells": 1,
+    "instances": 1
+  },
+  {
+    "part": "ShopBao",
+    "stop_m": 115,
+    "min_quality": 1,
+    "triangles": 9504,
+    "cells": 1,
+    "instances": 1
+  },
+  {
+    "part": "ShopFlaxRust",
+    "stop_m": 58,
+    "min_quality": 1,
+    "triangles": 2684,
+    "cells": 1,
+    "instances": 1
+  },
+  {
+    "part": "ShopSageLinen",
+    "stop_m": 58,
+    "min_quality": 1,
+    "triangles": 2684,
+    "cells": 1,
+    "instances": 1
+  },
+  {
+    "part": "ShopStringer",
+    "stop_m": 90,
+    "min_quality": 1,
+    "triangles": 232,
+    "cells": 16,
+    "instances": 774
+  },
+  {
+    "part": "ShopEave",
+    "stop_m": 196,
+    "min_quality": 0,
+    "triangles": 7376,
+    "cells": 1,
+    "instances": 1
+  },
+  {
+    "part": "BargeHearth",
+    "stop_m": 0,
+    "min_quality": 0,
+    "triangles": 2416,
+    "cells": 2,
+    "instances": 2
+  },
+  {
+    "part": "GabionLantern",
+    "stop_m": 0,
+    "min_quality": 0,
+    "triangles": 120,
+    "cells": 1,
+    "instances": 17
+  },
+  {
+    "part": "RidgeRiverLantern",
+    "stop_m": 0,
+    "min_quality": 0,
+    "triangles": 60,
+    "cells": 1,
+    "instances": 17
+  },
+  {
+    "part": "TeaEscarpmentWharf",
+    "stop_m": 0,
+    "min_quality": 0,
+    "triangles": 294,
+    "cells": 4,
+    "instances": 24
+  },
+  {
+    "part": "ShopLip",
+    "stop_m": 51,
+    "min_quality": 1,
+    "triangles": 106,
+    "cells": 98,
+    "instances": 3868
+  },
+  {
+    "part": "ShopPotter",
+    "stop_m": 76,
+    "min_quality": 1,
+    "triangles": 296,
+    "cells": 37,
+    "instances": 2272
+  },
+  {
+    "part": "ShopAlum",
+    "stop_m": 76,
+    "min_quality": 1,
+    "triangles": 296,
+    "cells": 35,
+    "instances": 1243
+  },
+  {
+    "part": "ShopBay",
+    "stop_m": 57,
+    "min_quality": 1,
+    "triangles": 328,
+    "cells": 59,
+    "instances": 1603
+  },
+  {
+    "part": "ShopFerrule",
+    "stop_m": 43,
+    "min_quality": 1,
+    "triangles": 132,
+    "cells": 38,
+    "instances": 463
+  },
+  {
+    "part": "ShopTerminal",
+    "stop_m": 58,
+    "min_quality": 1,
+    "triangles": 2296,
+    "cells": 2,
+    "instances": 4
+  },
+  {
+    "part": "ShopLantern0",
+    "stop_m": 64,
+    "min_quality": 1,
+    "triangles": 6298,
+    "cells": 1,
+    "instances": 1
+  },
+  {
+    "part": "ShopLantern1",
+    "stop_m": 64,
+    "min_quality": 1,
+    "triangles": 2536,
+    "cells": 1,
+    "instances": 1
+  },
+  {
+    "part": "ShopLantern2",
+    "stop_m": 64,
+    "min_quality": 1,
+    "triangles": 4508,
+    "cells": 1,
+    "instances": 1
+  },
+  {
+    "part": "ShopNarcissus",
+    "stop_m": 49,
+    "min_quality": 1,
+    "triangles": 3168,
+    "cells": 4,
+    "instances": 25
+  },
+  {
+    "part": "ShopPost",
+    "stop_m": 65,
+    "min_quality": 1,
+    "triangles": 1604,
+    "cells": 4,
+    "instances": 4
+  },
+  {
+    "part": "ShopApothecaryTransom",
+    "stop_m": 0,
+    "min_quality": 0,
+    "triangles": 3004,
+    "cells": 1,
+    "instances": 1
+  },
+  {
+    "part": "ShopWeaversGallery",
+    "stop_m": 0,
+    "min_quality": 0,
+    "triangles": 4082,
+    "cells": 1,
+    "instances": 1
+  },
+  {
+    "part": "ShopPavilion",
+    "stop_m": 154,
+    "min_quality": 0,
+    "triangles": 8576,
+    "cells": 1,
+    "instances": 1
+  }
+]

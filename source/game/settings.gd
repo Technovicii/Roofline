@@ -451,6 +451,9 @@ func _input(event: InputEvent) -> void:
 		return
 	if k == KEY_F4 and not event.alt_pressed and event.pressed and not event.echo:
 		if _open: close_panel(true)
+		elif is_instance_valid(_host) and _host.call("story_active"):
+			var director: Node = _host.get("story")
+			if is_instance_valid(director) and director.has_method("open_settings"): director.call("open_settings")
 		else: open_panel()
 		get_viewport().set_input_as_handled()
 		return
@@ -615,7 +618,7 @@ func _paint() -> void:
 	_panel.draw_rect(Rect2(0,0,PANEL_W,PANEL_H),Color("101f24"))
 	_panel.draw_rect(Rect2(0,0,PANEL_W,PANEL_H),LINE,false,1.0)
 	_panel.draw_rect(Rect2(0,0,86,3),AMBER)
-	_text("R / L     05.0       P R E F E R E N C E S",32,34,12,AMBER)
+	_text("R O O F L I N E     /     P R E F E R E N C E S",32,34,12,AMBER)
 	_text("键位设置" if _key_page else ("显示设置" if _display_page else "游戏设置"),31,78,31,PAPER)
 	_panel.draw_rect(KEY_TAB_RECT, Color("26423f"))
 	_panel.draw_rect(KEY_TAB_RECT, MINT, false, 1.0)
@@ -724,8 +727,12 @@ func _paint_comfort() -> void:
 		else:
 			_text(_readout(key),x+173,y+30,16,AMBER if active else MINT,228,HORIZONTAL_ALIGNMENT_CENTER)
 	_panel.draw_rect(Rect2(32,424,3,16),MINT)
+	_text(_comfort_hint(),46,438,15,SILVER)
+
+func _comfort_hint() -> String:
 	var hint: String = HELP[_index]
 	if _index == 2: hint = hint % Keys.label(keys[4])
+	var story_stage: bool = is_instance_valid(_host) and _host.has_method("story_active") and _host.story_active()
 	if _display_page and _locked(FIELDS[_index]):
 		hint = "核显优先会自动调整 3D 画面大小。切回其他画质可恢复手动缩放。"
 	elif _display_page and _index == 12 and options.frame_limit == 1 and graphics.monitor_hz() < 48.0:
@@ -733,8 +740,12 @@ func _paint_comfort() -> void:
 	elif _locked(FIELDS[_index]):
 		hint = "核显优先会暂时关闭动态阴影、雨丝和飞鸟。切换回其他画质可恢复原设置。"
 	elif _index == 5 and options.quality == Graphics.IGPU:
-		hint = "3D 画面随帧率调整，最高 960×540。F3 查看帧率，ENTER 保存，ESC 取消。"
-	_text(hint,46,438,15,SILVER)
+		hint = "3D 画面自动缩放，档位上限 960×540。F3 查看绘制帧间隔，ENTER 保存。"
+	elif story_stage and _index == 5:
+		hint = "剧情的完整光影：选精细，关闭减弱镜头晃动。卡顿可按 F8 试用核显优先。"
+	elif story_stage and _index == 6:
+		hint = "剧情街区有自己的天色。此项可为自由跑酷设置天色，不会改变当前街区。"
+	return hint
 
 func _paint_footer() -> void:
 	_panel.draw_line(Vector2(32,457),Vector2(956,457),LINE)

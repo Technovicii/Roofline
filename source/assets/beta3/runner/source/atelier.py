@@ -1,4 +1,4 @@
-"""KITE 07 / TIDEGLASS • Blender 4.3 asset source. No external art or add-ons.
+"""ROOFLINE V7 • KITE 07 / TIDEGLASS • Blender 4.3 asset source. No external art or add-ons.
 Run: blender -b --factory-startup --python atelier.py
 The custom cut patterns are specified in runner-local millimetres (Y up,
 forward -Z); converted to Blender metres/Z-up below. Each shell has a rest
@@ -218,7 +218,11 @@ def cut(k,t,x,y,z):
     lift=6*u + sin(3*t)*5
     if y<60:lift+=cos(t)*5+5*sin(3*t+.34)
     if 92<y<250:lift+=12*sin(t-.14)*sin(3*t+1.8)
-    r=(4.2*u+2.1*v)*min(1,max(.25,(400-y)/200))
+    dart=math.exp(-((y-130.)/94.)**2)
+    r=(5.1*u+2.65*v)*min(1,max(.31,(400-y)/195))+dart*2.8*sin(t*5-.061*y)
+    x*=1.-.029*dart
+    z*=1.-.021*dart
+    lift +=3.6*dart*cos(t*3.7+.33*k)+math.exp(-((y-225.)/99.)**2)*7.2*sin(t+.19)
     return x+r*sin(t),y+lift,z-r*cos(t)
 def coat(k,j):
     side=j in (4,5,6,7,16,17,18,19)
@@ -240,7 +244,7 @@ body.profile([(-66,173,122,5),(-52,179,128,4),(-44,181,129,4),(-39,182,130,5),(-
 def throat(k,t,x,y,z):
     # Lower the windward edge around the jaw; let the padded nape bunch.
     tuck=.55*sin(4*t+1.2*k)+.45*cos(2*t-.45*k)
-    return x+6*tuck*sin(t),y-15*cos(t)+4.1*tuck+3.9*sin(3*t+k),z-4.1*tuck*cos(t)
+    return x+6*tuck*sin(t),y-17*cos(t)+4.1*tuck+3.9*sin(3*t+k)+9.4*sin(t-.8)+4.2*sin(2*t+.32*k),z-4.1*tuck*cos(t)
 body.profile([(395,135,106,20),(420,151,117,31),(432,141,113,33),(451,149,125,23),(456,151,122,24),
     (472,129,126,20),(494,107,99,13),(517,88,86,0)],lambda k,j:['Seal','Reef','Collar','Sun','Reef','Seal','Hem'][k],24,.87,throat)
 body.profile([(453,73,72,-14),(482,82,80,-9),(560,75,68,-20)],'Neoprene',12)
@@ -268,10 +272,11 @@ body.block((-120,269,-144),(18,9,4),'Cool')
 
 # A high-volume dry bag with a ribbed collar, detachable radio and laced shock net.
 bag=pivot('MessengerPack','Spine',(0,340,137))
-bag.profile([(-300,77,33,-9),(-282,121,47,-6),(-247,140,48,-1),(-127,151,52,-1),(-8,145,52,-4),(27,113,42,-5)],'Seal',16,.65)
+bag.profile([(-292,74,31,-10),(-206,138,52,-7),(-112,144,50,-7),(19,108,41,-6)],'Seal',9,.65)
 def pack_fold(k,t,x,y,z):
     v=sin(5*t+k*1.7)
-    return x+1.9*v*sin(t),y+3*sin(2*t-1.7*k),z-2.7*v*cos(t)
+    f=math.exp(-((y+141.)/147.)**2)
+    return x+3.1*v*sin(t),y+4.2*sin(2*t-1.7*k)+f*4.3*sin(5*t+.41*k),z-(2.7*v+2.2*f*cos(3*t+.73*k))*cos(t)
 bag.profile([(-294,89,38,3),(-278,117,53,9),(-260,135,62,13),(-223,137,62,16),(-218,133,60,16),
     (-201,137,66,21),(-168,131,63,20),(-142,136,68,19),(-112,134,67,18),(-107,135,68,17),(-87,133,66,17),
     (-41,135,65,18),(-23,131,63,17),(6,127,54,12),(24,117,43,10)],
@@ -291,7 +296,7 @@ for s in (-1,1):
     bag.band([(s*108,-149,85),(s*100,-201,81),(s*100,-238,79)],15,5,'Strap')
     for y in [-145,-184,-210]:
         bag.block((s*98,y,87),(18,12,6),'Buckle')
-    bag.tube([(s*97,-145,89),(0,-164,98),(-s*96,-184,91),(-s*96,-210,89),(0,-197,98),(s*97,-184,90)],2.5,'Bungee',5)
+    bag.tube([(s*97,-145,89),(0,-164,109+2*s),(-s*96,-184,91),(-s*96,-210,89),(0,-197,107+2*s),(s*97,-184,90)],3.2,'Bungee',5)
     bag.band([(s*79,-263,74),(s*103,-248,71),(s*116,-226,63)],12,5,'Mica',(s*.4,0,1))
 bag.band([(-106,-238,74),(0,-246,83),(109,-236,76)],10,5,'Mica')
 bag.block((-142,-133,6),(50,135,62),'Carbon',(0,0,-.045))
@@ -303,6 +308,18 @@ for y in [-114,-127,-140]:
 bag.block((143,-169,5),(39,104,64),'Ridge')
 bag.band([(131,-150,46),(153,-149,39),(165,-150,26)],18,5,'Strap',(1,.2,1))
 bag.block((144,-114,8),(26,10,27),'Sun')
+# Rescue pocket under the crossed net, folded hem, paired reflective
+# returns and an upper lid stay. All sit on the spring-loaded local frame.
+bag.panel([(-69,-144,98),(-58,-216,98),(44,-223,98),(66,-147,98)],(0,0,1),'Ridge',18)
+bag.panel([(-63,-144,102),(-49,-167,102),(0,-174,102),(60,-164,102),(66,-145,102)],(0,0,1),'Talus',6)
+bag.band([(-58,-151,106),(4,-153,106),(59,-151,105)],5,3,'Mica')
+bag.band([(-44,-187,100),(0,-199,100),(42,-182,100)],12,4,'Sun')
+bag.band([(-25,-183,100),(0,-189,100),(17,-180,100)],5,3,'Cool')
+for sign in (-1,1):
+    bag.band([(sign*93,27,74),(sign*106,4,82),(sign*113,-47,83),(sign*111,-85,84)],9,5,'Edge',(sign*.47,0,1))
+    bag.band([(sign*67,-25,93),(sign*83,-33,93)],6,3,'Mica')
+    bag.band([(sign*106,-231,85),(sign*63,-250,84),(0,-255,84)],11,4,'Seal')
+    bag.band([(sign*78,-251,86),(sign*50,-255,87)],5,3,'Mica')
 tail=pivot('LooseWebbing','MessengerPack',(84,-172,74))
 tail.wrap([[(-16,-t,9),(16,-t,9),(16,-t,13),(-16,-t,13)] for t in range(0,265,12)],4,'Strobe',False)
 tail.block((0,-6,16),(40,19,9),'Ink')
@@ -312,20 +329,20 @@ head=pivot('Neck','Spine',(0,523,0))
 def peak(k,t,x,y,z):
     side=max(0, -cos(t))
     arch=max(0,cos(t))
-    return x+sin(4*t+k)*1.3,y+2.4*sin(k*.92+3*t)-side*7+arch*6,z+side*2.6-arch*max(0,y-160)*.09
+    return x+sin(4*t+k)*2.1,y+3.1*sin(k*.92+3*t)-side*9+arch*7,z+side*3.5-arch*max(0,y-160)*.087
 head.profile([(-36,75,84,27),(-18,85,100,28),(1,106,120,29),(15,107,121,24),(42,95,102,22),
     (84,99,113,13),(125,105,122,10),(169,109,125,5),(196,103,115,3),(221,94,98,2),
     (242,74,80,4),(256,45,49,4),(260,17,26,2)],
     lambda k,j: ['Reef','Seal','Reef','Seal'][k] if k<4 else ('Mistral' if 4<=j<=19 else 'Ridge'),24,.93,peak)
-head.profile([(16,37,41,-71),(33,61,46,-74),(62,79,55,-74),(100,87,61,-65),(124,90,58,-61),(151,89,56,-59),(176,76,43,-60)],
-    'Ink',16,.8)
+head.profile([(16,37,41,-71),(62,79,55,-74),(107,89,61,-65),(151,89,56,-59),(176,76,43,-60)],
+    'Ink',12,.8)
 head.profile([(19,24,20,-97),(28,42,31,-103),(47,61,36,-97),(70,71,44,-96),(87,75,43,-99),(103,76,48,-93),(117,52,41,-102),(132,17,22,-120)],
-    'Neoprene',16,.86)
+    'Neoprene',14,.86)
 # A shield made of dedicated curved strips, wide at the brow, not an ellipsoid.
 def shield(k,t,x,y,z):
     q=abs(x)/89
     arch=9*max(0,1-abs(x)/42)**1.4
-    return x,y-7*q+arch*(k<2),z+24*q*q-3*max(0,1-q)
+    return x,y-10*q+arch*(k<2)+2.1*(q-.52),z+26*q*q-4*max(0,1-q)
 head.profile([(98,55,15,-119),(103,83,24,-116),(131,94,35,-115),(157,93,31,-111),(172,79,26,-112),(175,59,24,-110)],
     'Ink',20,.55,shield)
 head.profile([(103,58,19,-128),(108,80,31,-123),(133,90,37,-122),(151,89,35,-119),(164,80,29,-118),(166,65,24,-117)],
@@ -415,7 +432,8 @@ for s,side in [(-1,'Left'),(1,'Right')]:
     def sleeve(k,t,x,y,z):
         q=cos(t)
         a=sin(4*t-.056*y+.61*s)
-        return x+s*5-2*s*k/8+3.5*a*sin(t),y+cos(t)*7+sin(t)*2.5*s+4.5*sin(3*t+k*.43),z-3.*a*q
+        b=math.exp(-((y+129.)/68.)**2)
+        return x+s*5-2*s*k/8+(3.5*a+2.7*b)*sin(t),y+cos(t)*7+sin(t)*2.5*s+4.5*sin(3*t+k*.43)+b*(-15*q-7.5*sin(t)*s),z-(3.4*a+2.2*b)*q
     arm.profile([(-299,54,56,2),(-281,62,68,3),(-262,58,64,3),(-247,67,71,0),(-231,62,65,1),
         (-207,70,74,1),(-194,66,72,0),(-184,73,80,0),(-170,72,77,1),(-155,74,79,2),(-146,74,80,2),(-120,80,83,0),
         (-100,81,86,1),(-47,85,90,1),(-25,85,91,0),(-8,84,87,3),(20,73,78,3),(44,56,60,2),(60,32,33,2),(64,17,20,2)],
@@ -461,6 +479,60 @@ for s,side in [(-1,'Left'),(1,'Right')]:
         hand.profile([(-14,38,43,0),(-4,39,44,0),(15,37,43,3)],'Strap',12)
         hand.block((37,-5,0),(6,15,37),'Mica')
 
+piece={item.name:item for item in parts}
+from math import exp
+# V7 pattern fitting. All decorations move with the underlying garment.
+# Shape the deltoid from a sloped clavicle into a narrower, slightly
+# asymmetric biceps. This final pass never moves the rig, elbow or palm.
+def ramp(a,b,u):
+    w=max(0.,min(1.,(u-a)/(b-a)))
+    return w*w*(3.-2*w)
+for sn,sd in [(-1,'Left'),(1,'Right')]:
+    for p in piece[sd+'Shoulder'].verts:
+        x,y,z=p.x*1000,p.z*1000,-p.y*1000
+        q=sn*x
+        shoulder=ramp(-184.,-29.,y)
+        acromion=ramp(-84.,49.,y)
+        outer=ramp(15.,82.,q)
+        front=ramp(-1.,-83.,z)
+        # A familiar athletic raglan: sloping outer edge, rolled shoulder
+        # towards the front, and a soft change of seam behind the arm.
+        taper=(.105)
+        q-=shoulder*(3.4+outer*8.2)
+        q-=acromion*(10.5+outer*3.2)
+        q*=1.-taper*.62*shoulder
+        z=z*(1.-.078*shoulder)-acromion*5.74+outer*.6
+        y-=acromion*(3.8+11.*outer)
+        y-=shoulder*(2.+front*3.28)
+        # Compression darts below armhole. Keep the extensor panel and
+        # bright edge of a cloth tab in the same space as the sleeve.
+        pressure=exp(-((y+113.)/53.)**2)
+        bias=sin(.114*y+.046*z+sn*.52)
+        z+=2.41*bias*pressure*max(-1.,min(1.,z/42.))
+        q+=3.6*pressure*cos(.109*y-.022*z+sn*.78)*max(-1.,min(1.,q/47.))
+        p.xyz=g2b((sn*q,y,z))
+# Broad crown dart and short gathered nape. Keep the curved visor and ear
+# fittings on this same surface, with no change in the existing Neck pivot.
+for point in head.verts:
+    x,y,z=point.x*1000,point.z*1000,-point.y*1000
+    crown=ramp(154.,247.,y)
+    side=ramp(-87.,42.,z)
+    tip=ramp(-83.,-160.,z)
+    x=x*(1.-.053*side)+crown*(4.3*sin(.031*z)+1.8)
+    z=z*(1.-.051*side)+crown*5.3*sin(.042*x)+3.3*side*cos(.041*y)
+    y+=crown*(3.82*sin(.039*x)+.058*x)+2.25*tip*sin(.028*x)
+    point.xyz=g2b((x,y,z))
+# Tighten the dry bag between load straps and gather the roll at the corners.
+for point in bag.verts:
+    x,y,z=point.x*1000,point.z*1000,-point.y*1000
+    centre=ramp(129.,27.,abs(x))
+    crown=ramp(-45.,40.,y)
+    w=math.exp(-((y+132.)/125.)**2)
+    x+=3.54*w-2.3*sin(.031*y)*w
+    y+=5.4*crown*(1.-centre)-4.18*centre-.022*x
+    z+=w*(2.95+4.8*centre)-3.2*crown*centre
+    point.xyz=g2b((x,y,z))
+
 collection=bpy.data.collections.new('KITE 07 | 17 articulated pivots')
 bpy.context.scene.collection.children.link(collection)
 bones={}
@@ -491,9 +563,9 @@ for ob in bones.values():
     faces.extend(tuple(off+k for k in p.vertices) for p in ob.data.polygons)
 scene_tree=BVHTree.FromPolygons(points,faces)
 hemi=[]
-for j in range(32):
+for j in range(40):
     phi=j*2.399963229728653
-    r=math.sqrt((j+.5)/32.)
+    r=math.sqrt((j+.5)/40.)
     hemi.append(Vector((r*cos(phi),r*sin(phi),math.sqrt(1-r*r))))
 for ob in bones.values():
     mesh=ob.data

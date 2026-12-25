@@ -1,4 +1,4 @@
-"""ROOFLINE / WIND-CARVED   •   Four fitted costumes for Lin Du.
+"""ROOFLINE V7 • 雁回 / WIND-CARVED   •   Four fitted costumes for Lin Du.
 Original meshes; reuses ROOFLINE's ankle last, glove block and FK/IK pivots.
 Blender 4.3.2, no add-ons or texture dependencies, local units mm (Y up).
 Run four times: blender -b --factory-startup --python windcarved.py -- ferry
@@ -214,6 +214,7 @@ mechanic=style=='foundry'
 climber=style=='summit'
 school=style=='school'
 ferry=style=='ferry'
+make_panel=material
 def style_colors(*spec):
     for name,tag,c,*rm in spec:material(name,tag,c,*rm)
 ground,waist,bright,shade,cloth,skin,trim,accent,metal={
@@ -228,18 +229,30 @@ style_colors(('Trousers',15,ground),('Rib',13,ground),('Reef',1,cloth),('Sleeve'
  ('Gusset',27,waist,.81),('Welt',28,bright,.83),('Gaiter',28,cloth,.75),('Rope',29,accent,.74),
  ('Sun',0,accent,.52),('Salt',1,trim),('Foam',1,trim),('Mica',8,'D3DFD6',.35,.22),
  ('Skin',30,skin,.69),('Suntan',30,'AD604F',.79),('Flush',30,'C77A63',.73),
- ('UpperLip',30,'984F41'),('LowerLip',30,'BE745D'),('Lash',0,'361E20'),('Eye',36,'D4BDA9',.54),('EyeLine',37,'2D2022',.61),('EyeLight',38,'EFF2E9',.3),
- ('Pupil',36,'0B131A',.32),('Iris',36,'693828',.39),('Sky',31,'D8F2F3',.23),
+ ('UpperLip',30,'984F41'),('LowerLip',30,'BE745D'),('Lash',0,'361E20'),('Eye',36,'D6C9B9',.44),('EyeLine',37,'332425',.61),('EyeLight',38,'EFF2E9',.3),
+ ('Pupil',36,'0B131A',.32),('Iris',36,'543528',.31),('Sky',31,'D8F2F3',.23),
  ('Hair',32,'211D22',.69),('Lock',32,'2F2527',.65),('Tip',32,'49332D',.67),('Sideburn',32,'13171D',.75),
  ('Brass',33,metal,.39,.71),('Steel',33,'9EA7A7',.35,.82),('Oil',33,'34434B',.39,.63),
  ('Filament',31,'94F8E4',.18,.14),('Fatigue',26,'39474B',.63),
  ('Wind',34,'CA4426' if ferry else ('B5412F' if climber else '304854'),.87),('Fly',6,accent,.77),
+ ('Rill',34,'AA311E' if (ferry or climber) else '253741',.85),
+ ('WindWelt',34,'D85734' if ferry else ('C54B35' if climber else '3E5761'),.86),
  ('Belt',20,'342E31',.87),('Canvas',27,'27747A' if ferry else ('826045' if mechanic else '2E6082'),.79),
  ('Outer',27,'205765' if ferry else ('513E36' if mechanic else '294464'),.83),
  ('Tape',20,'CC884D' if ferry else ('C6934F' if mechanic else '67A4B6'),.67),
  ('Cuff',16,waist),('Inlay',21,ground),('Grip',1,'202936'),('Headband',28,'9A3929' if mechanic else 'D1D6C4'),
  ('Dawn',31,'FD9A4E',.36),('Hemline',35,cloth,.83),('Fleece',28,'EACAA1' if mechanic else 'F2E3C8'),
  ('Lace',29,trim,.81),('ScarfFly',39,'D94227',.83),('ScarfShadow',39,'AB3224',.87),('ScarfWelt',39,'E9AD65',.71),('CollarRib',28,shade),('Boot',1,ground),('Flare',1,accent))
+# V7 / Suede, wax coatings, inside binding and tissue colours.
+style_colors(('EyePink',36,'C48776',.49),('Limbus',36,'2B2022',.39),
+ ('IrisWick',36,'895035',.34),('SkinLight',30,'E7A985' if not school else 'F3B690',.62),
+ ('LidShadow',30,'AA5943',.77),('Nostril',30,'6A322B',.79),('LipWash',30,'C16F50',.67),
+ ('SunDot',30,'BE7152' if not school else 'D28365',.77),('Swept',32,'372A29',.74),
+ ('Burnish',26,'B27B4D',.61),('ShellCord',27,'384B5A' if not school else '42689C',.79),
+ ('Wax',26,'592F26',.61),('Gunblue',33,'344450',.34,.71),('RingBrass',33,'D8A363',.41,.69),
+ ('Thread',29,'D6C48D',.74),('PostTeal',27,'26686D',.74),('PostWhite',27,'F3DFB1',.72),
+ ('PostRed',27,'D5522E',.74),('Lacquer',0,'CC4830',.56),('Binding',20,'1B242D',.85),
+ ('Cinder',21,'2C3941',.73),('LeatherMate',26,'81543C',.71))
 def ellipse(part,center,radius,mat,n=12,r=6,warp=None):
     x,y,z=center; a,b,c=radius
     part.profile([(y+b*sin(u),a*cos(u),c*cos(u),z,x) for u in
@@ -325,11 +338,23 @@ else:
         body.profile([(386,114,101,28),(403,133,114,27),(419,149,128,30),(427,144,122,33),(435,154,130,32),
           (445,149,118,25),(449,147,111,23),(458,137,111,22),(470,116,100,22),(484,94,85,14),(490,79,76,6)],
             lambda k,j: ['Shade','Shade','Shade','Bright','Welt','Piping','Shade','Bright','Welt','Shade'][k],36,.92,throat)
-    # Gathered wind scarf, asymmetric fabric ridges, hand-rolled hems.
-    body.profile([(419,78,79,-5),(427,95,98,-1),(438,103,104,1),(441,101,103,1),
-      (447,107,110,0),(457,111,112,1),(467,103,108,1),(472,109,112,-1),(481,107,111,-1),(484,99,101,-1),
-      (488,104,105,-1),(500,101,103,-1),(514,95,90,-3),(522,87,84,-4),(530,82,79,-4),(535,62,66,-6)],
-        lambda k,j: 'Wind' if k not in (2,9,13) else ('Fire' if k==13 else 'Binder'),36,.94,throat)
+    # A single folded scarf with a broad diagonal turn. No floating piping.
+    def cashmere(k,t,x,y,z):
+        r=(y-419.)/110.
+        turn=sin(t+.31)*13.7*cos((r-.25)*3.22)
+        pull=11.7*sin(2*t+.14)*(.44+r*.47)
+        knot=8.3*sin(t+.72+3.*r)+3.1*cos(3*t-.71*k)
+        rear=cos(t)
+        dip=-17.*rear+turn+pull+2.9*sin(2*t-1.3*r)+1.8*cos(6*t+.43*k)
+        delta=1.4*sin(2*t-.3*k)+1.67*cos(4*t-.21*k)
+        return (x+sin(t)*(knot*.47+delta)+2.1,y+dip,z-rear*(knot+delta))
+    body.profile([(408,72,68,2),(419,90,91,2),(428,103,106,2),(437,106,107,2),
+                  (440,107,103,2),(442,108,102,2),(446,108,112,1),(453,111,114,1),
+                  (468,107,108,1),(474,101,99,0),(477,102,97,0),(480,108,109,-1),
+                  (484,111,112,-1),(489,110,112,0),(496,108,109,-1),(508,99,94,-1),
+                  (519,91,84,-3),(523,87,79,-4),(528,85,75,-2),(532,80,71,-5),(535,63,64,-5)],
+               lambda k,j:'Rill' if k in (3,4,9,10) else ('WindWelt' if k in (6,12,17) else 'Wind'),
+               52,.92,cashmere)
     if ferry or mechanic:
         direction=-1 if ferry else 1
         # Cross-body load sling; padding compresses toward waist.
@@ -484,8 +509,8 @@ if not school:
 # An unmasked face. The nasal bridge, eye sockets, cheek fat and mouth plane
 # are part of the forehead-to-jaw shell; brows and lids hug that same surface.
 head=pivot('Neck','Spine',(0,523,0))
-jaw=[(24,13,19,-72),(29,27,33,-61),(35,37,43,-54),(43,47,55,-44),
-    (53,55,66,-35),(66,61,74,-29),(78,65,79,-24),(93,69,84,-19),(106,73,88,-17),
+jaw=[(24,13,19,-72),(29,27,35,-63),(35,38,46,-55),(43,49,57,-46),
+    (53,58,69,-36),(66,63,75,-29),(78,64,80,-24),(93,69,84,-19),(106,73,88,-17),
     (115,76,91,-15),(124,77,92,-12),(135,77,93,-11),(149,78,95,-11),
     (158,79,97,-10),(179,79,96,-9),(194,76,92,-8),(208,71,83,-7),(221,62,75,-5),(232,46,54,-4),(240,24,32,-4),(243,7,11,-5)]
 def radius(y):
@@ -499,12 +524,12 @@ def sculpt(x,y):
     a=abs(x)
     def oval(center,height,w,r):
         return exp(-((a-center)/w)**2-((y-height)/r)**2)
-    eye=5.9*oval(33,134,22,13)
-    brow=-4*oval(30,149,25,9)
-    cheek=-4.65*oval(39,111,23,19)-2.7*oval(47,97,22,23)
-    nose=-12*oval(0,118,10,29)-13.5*oval(0,100,12,10)-7.1*oval(10,97,8,7)
-    mouth=-3.1*oval(0,77,26,13)-2.1*oval(8,74,9,6)+1.5*oval(0,85,3,5)
-    chin=-3.4*oval(0,45,25,12)+2.9*oval(0,59,18,7)
+    eye=6.65*oval(32,132,21,13)+1.8*oval(17,131,7,13)
+    brow=-4.5*oval(29,149,26,9) - 1.25*oval(8,142,9,13)
+    cheek=-5.25*oval(41,111,24,17)-2.52*oval(47,94,21,23)+2.32*oval(37,78,14,15) + .97*oval(51,86,19,13) + .79*oval(24,73,5,5)
+    nose=-14.5*oval(0,118,9,29)-14.15*oval(0,101,10,9)-9.63*oval(11,98,7,6)+2.13*oval(9,94,5,2.5)-2.6*oval(0,93,4,7)
+    mouth=-3.1*oval(0,77,26,13)-2.1*oval(8,74,9,6)+1.5*oval(0,85,3,5)+1.7*oval(23,75,5,4)-1.22*oval(3,87,2.7,6)
+    chin=-3.4*oval(0,45,25,12)+3.5*oval(0,58,19,7)
     return (eye+brow+cheek+mouth+chin+nose*(.89 if school else 1.))
 def front(x,y):
     rx,d,z=radius(y)
@@ -514,12 +539,12 @@ def shape(k,t,x,y,z):
     return (x,y,z+max(0,cos(t))*sculpt(x,y))
 shell=[]
 for i,(a,b) in enumerate(zip(jaw,jaw[1:])):
-    steps=4 if 45<a[0]<160 else 2
+    steps=4 if 34<a[0]<165 else 2
     for j in range(steps):
         y=a[0]+(b[0]-a[0])*j/steps
         shell.append((y,*radius(y)))
 shell.append(jaw[-1])
-head.profile(shell,'Skin',80,1,shape)
+head.profile(shell,'Skin',104,1,shape)
 def stroke(pts,r,mat,z=1.3,n=7):
     head.tube([(x,y,front(x,y)-z) for x,y in pts],r,mat,n)
 for s in [-1,1]:
@@ -528,32 +553,105 @@ for s in [-1,1]:
     ellipse(head,(s*85,112,-10),(4.3,18,11),'Flush',12,8)
     head.tube([(s*82,96,-8),(s*87,111,1),(s*87,128,0),(s*82,135,-8),(s*80,130,-17),(s*84,116,-18)],
         [2.7,3.3,3.9,3.6,3.7,2.6],'Skin',7)
-    # Slender almond lids. Upper lid overlaps the iris rather than a round eyeball.
-    points=[]
-    for i in range(17):
-        t=i/16;e=sin(pi*t)**.78
-        x=s*(15.5+30*t);base=129.4+t*3.4-(1 if school else 0)
-        z=front(x,base)
-        points.append([(x,base+q*e,front(x,base+q*e)-r*e-.82)for q,r in [(-3.9,1.8),(.1,3.1),(4.72,1.9),(1,0)]])
-    head.wrap(points,4,'Eye')
-    x=s*30.5;y=131.3-(1 if school else 0);z=front(x,y)-3.5
-    ellipse(head,(x,y,z),(6.4,5.0,1.85),'Iris',12,7)
-    ellipse(head,(x,y+.4,z-1.7),(4.2,3.67,1.25),'Pupil',12,5)
-    ellipse(head,(x-1.9,y+2.7,z-2.65),(1.18,1.1,.8),'EyeLight',8,4)
-    stroke([(s*(15.5+1.875*i),points[i][2][1]+.2) for i in range(17)],
-        [max(.43,1.47*sin(pi*i/16)**.31) for i in range(17)],'EyeLine',3.3)
-    stroke([(s*(15.5+1.875*i),points[i][0][1]) for i in range(17)],
-        [.38+.24*sin(pi*i/16) for i in range(17)],'Suntan',2.5)
-    stroke([(s*19,140),(s*30,142),(s*40,141),(s*48,136)],[.55,1.1,1.18,.48],'Flush',1.24)
-    stroke([(s*13,145),(s*19,146),(s*31,149),(s*40,150),(s*49,148),(s*55,146)],
-        [1.5,2.8,3.45,3.15,1.48,.58],'Hair',1.56)
-    if s==1 and not school:stroke([(s*45,152),(s*42,146)],[.96,.6],'Skin',4.55)
-    stroke([(s*5,94),(s*8,94.5),(s*11,95),(s*13,94.8)],[.73,1.5,1.3,.56],'UpperLip',.97)
-stroke([(-21,73),(-15,74.1),(-6,75.3),(0,74),(6,75.1),(16,74.4),(21,74.1)],
-       [.48,1.1,1.69,1.6,1.76,1.04,.38],'UpperLip',.8)
-stroke([(-18,72),(-10,70.8),(0,70),(8,70.2),(19,72.7)],[.77,2,2.8,2,1.0],'LowerLip',.85)
-stroke([(-22,73),(-12,72.7),(-4,73.2),(0,72.8),(6,73),(15,73.1),(22,74.6)],
-       [.36,.62,.65,.68,.63,.58,.41],'Lash',2.51)
+    # V7. Keep a curved 24 mm globe *behind* the opening. Build the
+    # visible corneal dome in fitted rows, never a stack of exposed beads.
+    # Parametric values in millimetres, optical axes track the far horizon.
+    inner = 14.6 if not school else 14.9
+    width = 31.8 if not school else 31.5
+    cx = inner + .497*width
+    eyey = 130.82-(1.7 if school else 0)+.18*s
+    def exam(k):
+        a = max(0,1.-k*k)
+        mid=eyey + 1.65*k + .36*sin(2.8*k)
+        upper=mid+(5.04-.28*k)*a**.82
+        lower=mid-(3.7+.35*k)*a**.8
+        return cx+k*width*.5, lower, upper
+    def ep(a,b,glaze=0.):
+        k=(a-cx)/(width*.5)
+        # The temporal corner recedes with the cheek. A shallow round
+        # extension above the orbit is clipped to this real opening.
+        boss=max(0.,1-k*k-((b-eyey)/9.9)**2)
+        return (a*s,b,front(a*s,b)-.94-3.9*boss-glaze)
+    rows=[]
+    for i in range(27):
+        t=-.9997+1.9994*i/26
+        a,l,h=exam(t)
+        rows.append([ep(a,l+q*(h-l),d) for q,d in [(0,0),(.19,0),(.46,0),(.75,0),(1.,0),(.8,-3),(.2,-3)]])
+    head.wrap(rows,7,lambda i,j:'EyePink' if i<2 else 'Eye')
+    # Light catches outside the iris at an oblique angle, under the
+    # upper lid. The radial collarette is clipped into a shallow convex iris.
+    def iris_point(i,r,glaze):
+        t = tau*i/32
+        x = cx-.7+r*cos(t)
+        a,lo,hi = exam((x-cx)/(.5*width))
+        z = max(lo+.22,min(hi-.36,eyey+.29+r*sin(t)))
+        return ep(x,z,glaze)
+    rows=[[iris_point(i,r,g) for i in range(32)] for r,g in [(5.95,.24),(5.38,.42),(4.02,.66),(3.68,.82),(2.68,.91),(.75,1.04)]]
+    head.wrap(rows,32,lambda k,j: 'Limbus' if k==0 else 'Pupil' if k>=3 else 'IrisWick' if (j*7+k)%5<2 else 'Iris')
+    a1,b1,c1=ep(cx-1.8*s,eyey+2.75,1.26)
+    ellipse(head,(a1,b1,c1),(1.12,.86,.32),'EyeLight',10,4)
+    a1,b1,c1=ep(cx+2.67*s,eyey-1.85,1.)
+    ellipse(head,(a1,b1,c1),(.46,.35,.28),'EyeLight',8,3)
+    for top in [True,False]:
+        # Fleshy lid margins and the tarsal plate fold. Keep the upper
+        # waterline on the blinking region, while the lid is attached.
+        rows=[]; edge=[]; gloss=[]; weights=[]
+        for i in range(23):
+            k=-.999+1.998*i/22
+            x,l,h=exam(k)
+            z = h if top else l
+            r=(1-k*k)**.62
+            d = 1 if top else -1
+            px,py,pz=ep(x,z,.3)
+            edge.append(ep(x,z,(.5 if top else .37)*r+.32))
+            gloss.append(ep(x,z+.38*d*r,.47))
+            weights.append((.26+(1.03 if top else .28)*r))
+            rows.append([(px,py,pz), (px,py+d*1.56*r,pz+.21), (px,py+d*3.9*r,front(px,py+d*3.9*r)-.74),
+                         (px,py+d*6.2*r,front(px,py+d*6.2*r)+.46),(px,py,pz+1.15)])
+        head.wrap(rows,5,lambda k,j:'Flush' if j==0 else 'Skin')
+        head.tube(edge,weights,'EyeLine' if top else 'Suntan',7)
+        if not top:head.tube(gloss,[.11+.36*sin(pi*i/22) for i in range(23)],'SkinLight',5)
+    stroke([(s*17,139.7),(s*24,141.0),(s*32,141.9),(s*39,141.5),(s*46,138),(s*48,137)],
+           [.18,.48,.57,.56,.42,.13],'LidShadow',1.35)
+    stroke([(s*19,123.9),(s*26,121.5),(s*34,120.5),(s*41,121.8),(s*46,124.1)],
+           [.14,.31,.42,.29,.15],'LidShadow',.57)
+    # Small tapered broken strokes over a single continuous brow edge.
+    stroke([(s*12,145.2),(s*18,146.6),(s*29,149.0),(s*39.1,150),(s*50,147.3),(s*54,146)],
+           [.98,2.31,2.87,2.57,1.38,.33],'Hair',1.3)
+    for j in range(14):
+        x=12.7+2.6*j
+        h=144.5+4.2*sin(pi*(j+.1)/17)
+        stroke([(s*x,h),(s*(x+1.18+j*.10), h+3.1-.07*j),(s*(x+3.4+j*.21),h+4.36-.15*j)],
+               [.24,.52,.09],'Sideburn' if j%3 else 'Lock',2.69,4)
+    if s==1 and not school:stroke([(s*45,152),(s*42,146)],[.86,.48],'Skin',4.25)
+    # Nasal ala and soft reflected edge, not paired disks on the nose.
+    stroke([(s*4.6,94),(s*7.1,94.3),(s*9.5,94.7),(s*12,94.5),(s*13.2,94.8)],
+           [.34,1.05,1.24,.81,.23],'Nostril',.95)
+    stroke([(s*13.8,101),(s*16.,98.2),(s*15.3,94.7),(s*11.8,92.8)],
+           [.27,.49,.52,.22],'LidShadow',.81,5)
+    stroke([(s*2.7,90),(s*3.2,86),(s*5.5,80.2)],[.12,.44,.25],'SkinLight',.62,5)
+    # Narrow helix recess and inner fold.
+    wire(head,[(s*85.,108,-10),(s*86.7,117,-7),(s*86.3,122,-11),(s*84,126,-14)],
+         [1.92,1.45,1.94,.63],'SkinLight',7)
+# A continuous, slightly asymmetric vermilion bow and lower lip. Each
+# tapered sheet folds behind the skin shell so there are no open seams.
+def parted(x):return 72.65+1.64*(abs(x)/22.)**2+.48*x/23-.6*exp(-((abs(x)-10)/7)**2)
+for top in [True,False]:
+    rows=[]
+    for j in range(29):
+        u=j/14.-1.;x=22.85*u
+        b=parted(x)
+        p=(1.-u*u)**.69+.012
+        h=(3.35+2.24*exp(-((abs(x)-5.9)/4.8)**2)) if top else -5.6
+        rows.append([(x,b+q*h*p,front(x,b+q*h*p)-a*p-.24) for q,a in [(0,2.6),(.31,3.2),(.63,2.62),(1.,.34),(.85,-1.6),(.23,-1.6)]])
+    head.wrap(rows,6,lambda k,j:'UpperLip' if top else 'LowerLip' if j<2 else 'LipWash')
+stroke([(x,parted(x)) for x in range(-22,23,2)], [.32+.34*sin(pi*j/22)for j in range(23)],'Lash',2.98)
+if not school:
+    # Sun-exposed cheek and a faint notch below the right eye.
+    for i,(x,y) in enumerate([(42,105),(39,107),(49,110),(46,106),(-42,108),(-38,104),(-41,110),(-49,109)]):
+        ellipse(head,(x,y,front(x,y)-.56),(.53+.11*(i%3),.52,.47),'SunDot',6,3)
+
+
 # Haircut: overlapping swept locks with taper and local highlight ridges.
 def hairline(t):return 117+62*cos(t)+7*sin(3*t+.5)+9*max(0,cos(t))**2
 def scalp(t,u,th=0):
@@ -642,6 +740,36 @@ if not mechanic:
             lock([(x*.68-18,222,-39),(x*.77-14,238,-68),(x-2,213-4*i,-106+abs(x)*.4),
                   (x+15,193-i*3,-122+abs(x)*.22),(x+26,158+7*sin(i),-117+abs(x)*.16)],
                  [1.,7.,7.5,4.,.18],'Lock' if i%3 else 'Hair',(0,.3,-1),True)
+# Secondary curls follow the crown, flat at the nape. Root-to-tip geometry
+# changes the silhouette in the usual rear chase camera, not only in a portrait.
+if not mechanic and not climber:
+    for i in range(23):
+        t=1.20+3.85*i/22+.074*sin(i*1.7)
+        hp=5.0*sin(2.7*i)+3.5
+        height=.83-.12*cos(i*2.41)
+        path=[]
+        for j in range(6):
+            u=j/5
+            w=.05+.13*sin(i*.78)-.075*cos(j*.84)
+            r=1.+14*sin(pi*u*.84)**.71+hp*u*u
+            a=t+w+.24*(1-u)
+            loc=scalp(a,height*(1.-u)+.035,r*(.84 if school else 1))
+            loc.x-=6.2*sin(pi*u)
+            path.append(loc)
+        path.append(path[-1]+Vector((5*sin(t)-6,-7-9*cos(i)**2,-4*cos(t))))
+        scale=.97+.24*sin(i*1.81)
+        lock(path,[scale*w for w in [2.4,6.1,10.7,9.2,8.5,4.1,.24]],
+             ['Hair','Swept','Lock','Lock'][i%4],(sin(t),.12,-cos(t)),i%5==2)
+        if i%3==0:
+            hair=[p+Vector((sin(t)*2-2.1,.9,2.5-3.1*cos(t)))for p in path[2:]]
+            hair[-1]=hair[-1]+Vector((-3.4,7,10.5))
+            wire(head,hermite(hair),[.22,.77,1.24,1.75,1.84,1.42,.9,.54,.16],'Tip',5)
+elif mechanic:
+    # Beanie turned edge with a copper tag. Sunk into the ribbed welting.
+    head.band([(-29,140,107),(-28,156,110),(-30,168,108),(-30,177,106)],27,5,'Leather')
+    seam(head,(-40,146,110),(-39,172,110),5,'Thread',.72)
+    wire(head,[(-33,165,115),(-27,156,115),(-22,166,115)],1.4,'RingBrass',6)
+
 if not school:
     # Headset on the left, small comm bead on the right.
     seg(head,(-91,119,-11),24,12,3,'Oil',22)
@@ -796,11 +924,16 @@ for s,side in [(-1,'Left'),(1,'Right')]:
         q=cos(t)
         a=sin(4*t-.056*y+.61*s)
         f=.94 if not climber else .99
-        return x*f+s*3-2*s*k/8+4*a*sin(t),y+cos(t)*6+sin(t)*2.5*s+4.5*sin(3*t+k*.43),z*f-4.2*a*q
+        squeeze=exp(-((y+119.)/78.)**2)
+        dart=1.84*sin(.065*y+3.5*t-.3*s)+1.58*cos(.106*y+2*t-.6*s)
+        rake=(10.41*sin(t)*s+16.3*cos(t)+4.3*sin(2*t+.1))*exp(-((y+168.)/64.)**2)
+        return x*f+s*3-2*s*k/8+(3.4*a+dart*squeeze)*sin(t),y+rake+cos(t)*6+sin(t)*2.5*s+4.1*sin(3*t+k*.43),z*f-(3.6*a+dart*squeeze)*q
     arm.profile([(-299,54,56,2),(-281,62,68,3),(-262,58,64,3),(-247,67,71,0),(-231,62,65,1),
         (-207,70,74,1),(-194,66,72,0),(-184,73,80,0),(-170,72,77,1),(-155,74,79,2),(-146,74,80,2),(-120,80,83,0),
-        (-100,81,86,1),(-47,85,90,1),(-25,85,91,0),(-8,84,87,3),(20,73,78,3),(44,56,60,2),(60,32,33,2),(64,17,20,2)],
-        lambda k,j:'Shade' if k==1 and mechanic else 'Cuff' if k<2 else ('Reef' if k<8 else ('Piping' if k==8 else ('Bright' if k>8 else 'Gusset'))),
+        (-109,78,82,1),(-98,81,88,1),(-87,76,82,2),(-73,83,85,2),(-58,81,85,2),
+        (-49,83,85,1),(-38,85,89,0),(-22,86,89,0),(-8,84,86,3),(16,73,78,3),(35,61,59,2),
+        (46,47,48,2),(52,38,33,2),(56,18,20,3)],
+        lambda k,j:'Shade' if k==1 and mechanic else 'Cuff' if k<2 else ('Reef' if k<8 else ('Piping' if k==8 else (('Shade' if (j in (12,13) and 10<=k<=19 and not school) else 'Bright') if k>8 else 'Gusset'))),
         26,.89,sleeve)
     if school:
         for d in (-1,1):
@@ -854,8 +987,8 @@ for s,side in [(-1,'Left'),(1,'Right')]:
             fore.tube([(-54-t*12+11*sin(t*10*tau),-198+t*94,52*z+11*cos(t*10*tau))for t in [i/108 for i in range(109)]],2.4,'Brass',6)
             for dy in [-209,-97]:
                 seg(fore,(-60+(dy+97)*.07,dy,z*52),15,16,3,'Brass',12,(0,1,0))
-        for x,r,w,material in [(-63,49,24,'Oil'),(-78,46,13,'Brass'),(-86,40,9,'Ink'),(-91,36,5,'Steel'),(-96,30,7,'Oil'),(-100,21,6,'Brass'),(-105,13,7,'Ink'),(-109,8,5,'Filament')]:
-            seg(fore,(x,-145,0),r,w,min(2.5,r*.2),material,32)
+        for x,r,w,dial_surface in [(-63,49,24,'Oil'),(-78,46,13,'Brass'),(-86,40,9,'Ink'),(-91,36,5,'Steel'),(-96,30,7,'Oil'),(-100,21,6,'Brass'),(-105,13,7,'Ink'),(-109,8,5,'Filament')]:
+            seg(fore,(x,-145,0),r,w,min(2.5,r*.2),dial_surface,32)
         for j in range(12):
             a=j*tau/12
             wire(fore,[(-101,-145+24*sin(a),24*cos(a)),(-101,-145+34*sin(a),34*cos(a))],1.9,'Filament' if j%3==0 else 'Brass')
@@ -896,6 +1029,246 @@ for s,side in [(-1,'Left'),(1,'Right')]:
             material(label,base,skin,.75)
         hand.fm=[m if 'Finger' in m else 'Skin' for m in hand.fm]
         hand.verts=[Vector((v.x*.88,v.y*.96,v.z))for v in hand.verts]
+# -----------------------------------------------------------------------
+# V7. Cloth and carrying equipment. Flex-piece IDs are sampled only after
+# the existing runtime solves the pose. +Z back, Y-up, dimensions still mm.
+# -----------------------------------------------------------------------
+piece={item.name:item for item in parts}
+def gusset(parent,number,knee):
+    # A closed crescent, short around the inside fold, wrapping around the
+    # outside of the knee or elbow. The centre has room for a bent limb.
+    # Its attachment rows sit *beneath* the existing garment shell.
+    prefix='Knit'+str(number)
+    dye=waist if knee else cloth
+    if mechanic and not knee:dye='735046'
+    for label,shade_,r in [('Cloth',dye,.82),('Selvedge',ground if not mechanic else '533522',.76),
+                           ('Gather',cloth if not knee else ('466474' if not school else '335D9A'),.83)]:
+        make_panel(prefix+label,number,shade_,r)
+    pivot=-443 if knee else -282
+    rows=[]
+    div=17
+    for i in range(19):
+        u=(i-9)/9
+        row=[]
+        for j in range(div):
+            t=2.*j/(div-1)-1.
+            a=t*1.39
+            l=(1.-.48*t*t)
+            crest=(1.-u*u)**.74
+            b=sin(u*14.7+t*1.5+1.9*sin(t*2.2))
+            pleat=(2.8*b+1.4*cos(19*u-2.8*t))*crest
+            x=((66+12*crest) if knee else (55+14*crest))+pleat
+            z=((66+31*crest) if knee else (53+29*crest))+pleat
+            h=u*l*(102. if knee else 77.)+3.7*cos(4.*t)*crest
+            if i==0 or i==18: x-=12;z-=12
+            if j==0 or j==div-1:x-=10
+            row.append((x*sin(a),pivot+h,(0 if knee else 3)+(-1 if knee else 1)*z*cos(a)))
+        inner=[(x*.932,y,z*.917) for x,y,z in row[::-1]]
+        rows.append(row+inner)
+    parent.wrap(rows,div*2,lambda i,j:prefix+('Selvedge' if j in (0,1,div-3,div-2) or j>=div-1 else 'Gather' if i in (3,5,8,11,14) else 'Cloth'))
+    for edge in [2,div-3]:
+        wire(parent,[row[edge]for row in rows],1.8,prefix+'Selvedge',5)
+    for i in [5,12]:
+        wire(parent,[rows[i][j]for j in range(2,div-2)],[.63,1.3,1.65,1.9,2,1.82,1.8,1.82,2,1.9,1.65,1.3,.63],prefix+'Gather',5)
+for sn,sd in [(-1,'Left'),(1,'Right')]:
+    gusset(piece[sd+'Hip'],41 if sn<0 else 42,True)
+    if not mechanic:gusset(piece[sd+'Shoulder'],43 if sn<0 else 44,False)
+    boot=piece[sd+'Ankle']
+    arm=piece[sd+'Shoulder']
+    shin=piece[sd+'Knee']
+    fore=piece[sd+'Elbow']
+    glove=piece[sd+'Wrist']
+    # Curved counter, welded rubber cap, tack detail and heel pull.
+    for sign in (-1,1):
+        b=sign
+        rail=[(b*9,-31,89),(b*32,-31,85),(b*50,-29,71),(b*59,-26,48),(b*62,-21,19)]
+        boot.band(rail,[12,13,16,19,12],5,'Cinder',(b*.52,0,1))
+        wire(boot,[(x,y-4,z+2) for x,y,z in rail],1.43,'Ink',6)
+        boot.band([(b*46,-22,73),(b*55,4,48),(b*55,21,23),(b*47,35,14)],11,4.8,'Shade',(b,0,.46))
+        # Eyelets set on the underside of the existing ladder laces.
+        for j in range(4):
+            z=-128+16*j; y=2+13*j
+            sp=(b*31,y-1,z+3)
+            loop(boot,sp,(1,-.15*b,.08),(0,.59,.73),6.05,6.,1.37,'Gunblue',10,4)
+            boot.band([(b*40,y-8,z+7),sp,(b*27,y-2,z-1)],10,4,'Seal',(b*.62,.6,-.53))
+    boot.band([(0,25,82),(sd=='Left' and 1 or -1,49,79),(0,77,77),(0,88,70),(0,80,56),(0,60,52)],17,4.,'Binding')
+    boot.band([(0,42,83),(0,73,80),(0,80,79)],8,3,'Piping')
+    for j in range(3):
+        boot.band([(-26,-49-6*j,90),(0,-49-6*j,92),(26,-49-6*j,90)],2.4,2.34,'Rubber' if j!=1 else 'Shade')
+    # Oblique shoulder facing: outer folds run down towards underarm.
+    if not school:
+        seamcurve=[(sn*-22,55,38),(sn*17,40,61),(sn*38,18,76),(sn*54,-14,77),(sn*55,-38,77),(sn*47,-71,78),(sn*37,-103,81),(sn*24,-130,82),(sn*12,-149,81)]
+        arm.band(seamcurve,[7,17,22,27,31,27,24,18,11],5,'Shade',(sn*.38,0,1))
+        wire(arm,[(x,y,z+3.1)for x,y,z in seamcurve],[1,1.5,2,2.5,2.6,2.6,2.2,2,1.4],'Bright',6)
+        arm.band([(sn*42,-58,82),(sn*37,-79,84),(sn*30,-89,83)],19,5,'Salt',(sn*.35,0,1))
+        arm.band([(sn*34,-88,85),(sn*28,-101,86)],16,4,'Binder',(sn*.35,0,1))
+        # Matte glove edging, wrist piping and a recessed boned guard.
+        wire(glove,[(sn*28,-32,-31),(sn*33,-36,-38),(sn*35,-60,-38),(sn*34,-74,-29),(sn*30,-81,3),(sn*33,-79,23),(sn*34,-70,29)],1.84,'LeatherMate',6)
+        for j in range(4):
+            z=-31+21*j
+            wire(glove,[(sn*34,-75,z-5),(sn*35,-78,z),(sn*34,-75,z+4)],1.32,'Fatigue',5)
+        if sn<0:
+            # Four riveted corners to the original live dial.
+            for j in (-1,1):
+                for k in (-1,1):
+                    seg(glove,(-52,-4+k*17,20*j),1.83,2.4,.6,'RingBrass',8)
+            for sign in (-1,1):
+                wire(fore,[(-67,-83,43*sign),(-74,-91,48*sign),(-78,-113,47*sign),(-74,-135,43*sign)],2.22,'Gunblue')
+                wire(fore,[(-67,-163,43*sign),(-72,-181,48*sign),(-70,-202,50*sign),(-59,-217,46*sign)],1.85,'RingBrass')
+        else:
+            fore.band([(sn*34,-203,49),(sn*31,-220,52),(sn*29,-230,47)],17,6,'Leather',(sn*.68,0,.67))
+            seg(fore,(sn*33,-214,54),5.,4,1,'RingBrass',10,(.4*sn,0,1))
+        # Hard-wearing bias panel on rear calf, alternating matte / satin.
+        if not climber:
+            x=.72 if sn>0 else 1.
+            rail=[(sn*10,-68,77),(sn*21,-98,91),(sn*24,-129,103),(sn*18,-164,109),(sn*13,-197,101),(sn*5,-226,93),(sn*-6,-255,86),(sn*-11,-272,84)]
+            shin.band(rail,[7,20,31,34,35,31,20,8],6,'Seal')
+            wire(shin,[(a,b,c+3) for a,b,c in rail],[.82,1.44,1.82,2.1,2.2,1.9,1.63,.91],'ShellCord')
+            shin.band([(sn*5,-242,95),(sn*14,-236,96),(sn*22,-233,92)],7,3,'Mica')
+    if school:
+        # Athletic trim on clavicles, ribbed back tuck at the cuff.
+        body.band([(sn*42,422,98),(sn*105,417,92),(sn*145,391,89),(sn*181,369,72)],10,5,'Reef')
+        fore.band([(sn*35,-193,46),(sn*28,-212,47)],13,3.8,'Salt',(sn*.64,0,.62))
+if not school:
+    # Raglan storm vent replaces a dead-flat rear yoke.
+    for sn in (-1,1):
+        pts=[(sn*2,381,124),(sn*61,377,118),(sn*112,366,111),(sn*149,346,99),(sn*181,331,77),(sn*202,315,45)]
+        body.band(pts,[28,29,36,42,35,17],9,'Shade',(sn*.24,0,1))
+        wire(body,[(x,y+8,z+4)for x,y,z in pts],2.4,'Bright')
+        wire(body,[(x,y-11,z+4)for x,y,z in pts],1.34,'Thread')
+        body.band([(sn*122,-26,111),(sn*149,-11,88),(sn*176,4,56),(sn*179,8,17)],16,6,'Seal',(sn*.73,0,.52))
+    # Keep slip hardware clear of the animated tag. Two copper eyelets,
+    # rolled leather binding and the local route marker identify the carrier.
+    tail.band([(0,-38,10),(0,-60,10),(0,-83,10)],14,3,'Fly')
+    for sgn in (-1,1):
+        wire(tail,[(sgn*(14-i*1.02),-16-37*i,11)for i in range(6 if ferry else 5)],.88,'Fly',5)
+if ferry:
+    # Folded messenger bag. Local uv basis follows the sheared front at 15°
+    # so trims actually meet despite the asymmetric spine mounting.
+    def fax(x,y,z):return (x,y+.27*x,z)
+    def post(coords,m,depth=4):
+        bag.panel([fax(*p) for p in coords],(0,0,1),m,depth)
+    def cord(points,r,m):wire(bag,[fax(*p) for p in points],r,m,6)
+    # Contoured lid welt folded round the body of the satchel. Several
+    # breaks are deliberate sewing returns next to the load straps.
+    for sg in (-1,1):
+        pts=[(sg*10,-22,82),(sg*67,-24,84),(sg*104,-25,83),(sg*144,-30,78),(sg*161,-42,63),
+             (sg*165,-81,63),(sg*153,-111,70),(sg*136,-128,78),(sg*114,-137,80),(sg*74,-139,83),(sg*36,-135,83),(0,-136,82)]
+        cord(pts,3.62,'LeatherMate')
+        cord([(x,y+1,z+3.1)for x,y,z in pts],1.82,'Burnish')
+        # Tension strap attachment, tab pull, patinated eyelet and broad bar.
+        for j,k in enumerate([-52,-109,-195]):
+            z=[96,95,75][j];x=sg*103
+            bag.band([fax(x,k-7,z),fax(x,k+7,z)],[28,27],4,'LeatherMate')
+            seg(bag,fax(x,k,z+3),4.5,4.,1,'RingBrass',10,(0,0,1))
+            seg(bag,fax(x,k,z+5),2.3,2.,.6,'Gunblue',8,(0,0,1))
+        for sc in (-1,1):
+            cord([(sg*103+sc*10,-26,85),(sg*103+sc*10,-68,96),(sg*103+sc*10,-113,94),(sg*103+sc*10,-122,91)],1.45,'Burnish')
+        loop(bag,fax(sg*103,-136,89),(1,0,0),(0,1,0),6,10,1.52,'Gunblue',12,5)
+        seg(bag,fax(sg*103,-135,94),2.7,3.5,.7,'RingBrass',10,(0,0,1))
+        cord([(sg*156,-216,56),(sg*121,-224,64),(sg*79,-229,61),(sg*32,-232,61),(0,-229,62)],2.74,'Burnish')
+        cord([(sg*154,-227,54),(sg*117,-240,56),(sg*64,-245,56),(0,-246,57)],1.52,'LeatherMate')
+    # Linen address book peeping from the edge, hand-locked envelope.
+    post([(121,-92,89),(132,-45,89),(151,-44,89),(153,-87,89)],'PostWhite',6.)
+    post([(119,-103,96),(124,-63,96),(154,-58,96),(153,-90,96),(146,-102,96)],'Wax',12.)
+    cord([(125,-68,98),(149,-64,98)],1,'LeatherMate')
+    for j in range(3):cord([(128+j*5,-55,90),(129+j*5,-47,90)],1.05,'PostRed' if j==2 else 'PostTeal')
+    # The service mark is an enamel swallow, repeated in the buckle's
+    # negative space. Gold trailing bars retain the old three broadcasts.
+    post([(-59,-85,101),(-29,-99,101),(-21,-99,101),(6,-68,101),(-21,-84,101)],'PostWhite')
+    post([(-24,-98,102),(-14,-100,102),(0,-78,102),(-18,-90,102)],'Lacquer',2.)
+    for k in (-1,1):
+        cord([(-72,-80+26*k,98),(-26,-80+26*k,99),(22,-80+26*k,99),(52,-80+26*k,98)],1.3,'Burnish')
+    seg(bag,fax(67,-85,97),13,5,1.6,'RingBrass',16,(0,0,1))
+    seg(bag,fax(67,-85,101),10,4,1.4,'Lacquer',16,(0,0,1))
+    cord([(61,-84,104),(65,-90,104),(74,-80,104)],1.71,'PostWhite')
+    # Flask cap with knurled flutes. The strap holds the actual neck down.
+    for j in range(9):
+        a=j*tau/9
+        wire(bag,[(-159+18*cos(a),-43,24+18*sin(a)),(-159+18*cos(a),-32,24+18*sin(a))],1.42,'Burnish',5)
+    cord([(-178,-2,39),(-177,-19,56),(-166,-45,65),(-152,-50,64)],2.3,'RingBrass')
+    # A short second sling under the mail slot, with an off-centre catch.
+    bag.band([fax(-82,-193,82),fax(-47,-197,80),fax(-11,-202,80),fax(32,-207,77),fax(74,-206,73)],[18,20,19,18,17],6.,'PostTeal')
+    for i in range(2):
+        seam(bag,fax(-76,-193-5*i,86),fax(53,-200-5*i,82),15,'Burnish',.88)
+    seg(bag,fax(18,-204,82),7.,6.,1.2,'RingBrass',14,(0,0,1))
+elif mechanic:
+    # Tool roll: gusset folds into each compartment; low polished rim.
+    for j in range(5):
+        x=-113+56*j
+        bag.band([(x,-186,72),(x,-220,77),(x,-263,72),(x,-275,65)],36,5,'LeatherMate')
+        wire(bag,[(x-18,-186,75),(x-18,-212,79),(x-17,-259,75),(x-16,-276,68)],1.64,'Burnish')
+        seg(bag,(x,-195,79),5.4,5.,1.2,'RingBrass',10,(0,0,1))
+        if j==1 or j==4:
+            bag.band([(x,-175,77),(x,-197,84),(x,-219,85)],14,5.,'Binding')
+            wire(bag,[(x-6,-183,86),(x+6,-183,86)],1.72,'RingBrass')
+    wire(bag,[(-157,-276,54),(-126,-289,59),(-61,-294,58),(8,-295,55),(73,-294,57),(119,-288,57),(158,-277,58)],3.1,'Burnish')
+    for j in (-1,1):
+        bag.band([(j*97,11,-2),(j*57,-24,15),(j*27,-53,20)],12,4,'Wax')
+        seam(bag,(j*92,4,3),(j*37,-42,22),13,'Thread',.96)
+    loop(bag,(0,-69,29),(1,0,0),(0,1,0),30,30,2.6,'RingBrass',26,6)
+elif climber:
+    for sg in (-1,1):
+        # Spiral between ellipse and lashing captive at both ends.
+        wire(bag,[(sg*157,42+(3+.84*j)*cos(.67*j),52+(3+.84*j)*sin(.67*j))for j in range(45)],2.43,'Tape',5)
+        for y,z in [(-72,79),(-142,82),(-205,76)]:
+            bag.band([(sg*104,y-9,z),(sg*104,y+8,z)],26,6,'Tape')
+            seg(bag,(sg*104,y,z+6),4.65,5,1.3,'Steel',10,(0,0,1))
+        wire(bag,[(sg*112,-227,64),(sg*74,-245,74),(sg*23,-246,75),(0,-244,76)],3.42,'Mica')
+    post=[(45,-245,79),(60,-240,79),(76,-269,79),(56,-278,79),(31,-267,79)]
+    bag.panel(post,(0,0,1),'Fatigue',7.)
+    wire(bag,[(41,-261,81),(50,-250,81),(59,-260,81),(65,-256,81)],2.47,'Salt')
+
+# V7 pattern fitting. All decorations move with the underlying garment.
+# Shape the deltoid from a sloped clavicle into a narrower, slightly
+# asymmetric biceps. This final pass never moves the rig, elbow or palm.
+def ramp(a,b,u):
+    w=max(0.,min(1.,(u-a)/(b-a)))
+    return w*w*(3.-2*w)
+for sn,sd in [(-1,'Left'),(1,'Right')]:
+    for p in piece[sd+'Shoulder'].verts:
+        x,y,z=p.x*1000,p.z*1000,-p.y*1000
+        q=sn*x
+        shoulder=ramp(-184.,-29.,y)
+        acromion=ramp(-84.,49.,y)
+        outer=ramp(15.,82.,q)
+        front=ramp(-1.,-83.,z)
+        # A familiar athletic raglan: sloping outer edge, rolled shoulder
+        # towards the front, and a soft change of seam behind the arm.
+        taper=(.056 if climber else .108)
+        q-=shoulder*(3.4+outer*8.2)
+        q-=acromion*(10.5+outer*3.2)
+        q*=1.-taper*.62*shoulder
+        z=z*(1.-.078*shoulder)-acromion*5.74+outer*.6
+        y-=acromion*(3.8+11.*outer)
+        y-=shoulder*(2.+front*3.28)
+        # Compression darts below armhole. Keep the extensor panel and
+        # bright edge of a cloth tab in the same space as the sleeve.
+        pressure=exp(-((y+113.)/53.)**2)
+        bias=sin(.114*y+.046*z+sn*.52)
+        z+=2.41*bias*pressure*max(-1.,min(1.,z/42.))
+        q+=3.6*pressure*cos(.109*y-.022*z+sn*.78)*max(-1.,min(1.,q/47.))
+        p.xyz=g2b((sn*q,y,z))
+# Taper from waist through lower ribs, keeping shop and sling attachments.
+for p in body.verts:
+    x,y,z=p.x*1000,p.z*1000,-p.y*1000
+    sleeve=ramp(93,176,abs(x))*ramp(265.,393.,y)
+    cutin=exp(-((y-133.)/125.)**2)
+    p.xyz=g2b((x*(1.-.021*cutin),y-3.1*sleeve,z*(1.-.023*cutin)))
+# From the back, break the helmet silhouette with a shorter taper under
+# the occiput and a directional, wind-set cowlick. Keep headset and ear clear.
+if not climber and not mechanic:
+    for p in head.verts:
+        x,y,z=p.x*1000,p.z*1000,-p.y*1000
+        nape=ramp(14.,76.,z)*(1.-ramp(84.,171.,y))
+        crown=ramp(150.,222.,y)
+        high=ramp(178.,245.,y)
+        r=sin(.049*x+.023*y+.026*z)+.44*cos(.042*z+.094*x+.028*y)
+        x=x*(1.-.097*nape+.025*crown)+high*(11.3+2.7*r)
+        z=z*(1.-.048*nape)+4.52*crown*r+high*(6.1+4.21*sin(.055*x))
+        y+=crown*(.08*x+3.34*r)+nape*(8.8+9.1*sin(.071*x+.02*z))
+        p.xyz=g2b((x,y,z))
+
 collection=bpy.data.collections.new(style+' | 17 articulated pivots')
 bpy.context.scene.collection.children.link(collection)
 bones={}
@@ -926,9 +1299,9 @@ for ob in bones.values():
     faces.extend(tuple(off+k for k in p.vertices) for p in ob.data.polygons)
 scene_tree=BVHTree.FromPolygons(points,faces)
 hemi=[]
-for j in range(32):
+for j in range(44):
     phi=j*2.399963229728653
-    r=math.sqrt((j+.5)/32.)
+    r=math.sqrt((j+.5)/44.)
     hemi.append(Vector((r*cos(phi),r*sin(phi),math.sqrt(1-r*r))))
 for ob in bones.values():
     mesh=ob.data
@@ -947,9 +1320,9 @@ for ob in bones.values():
             if hit is not None:visible+=max(0,1-hit/.058)**1.45
         shade=max(.55,1-.62*visible/len(hemi))
         attr.data[vert.index].color=(shade,shade,shade,1.)
-bpy.context.scene['geometry']='Lin Du, Wind-Carved. Local Y-up anchors. No body collision.'
+bpy.context.scene['geometry']='Lin Du / SWALLOW POST, V7. Local Y-up anchors. No body collision.'
 bpy.ops.wm.save_as_mainfile(filepath=str(SRC/(style+'.blend')),compress=True)
 bpy.ops.export_scene.gltf(filepath=str(ROOT/(style+'.glb')), export_format='GLB',export_image_format='NONE',
     export_animations=False,export_normals=True,export_texcoords=True,export_tangents=False,
     export_yup=True,export_vertex_color='ACTIVE',export_materials='EXPORT',export_extras=False,export_apply=False,
-    export_copyright='ROOFLINE / Lin Du | Wind-Carved')
+    export_copyright='ROOFLINE / Lin Du | Swallow Post V7')

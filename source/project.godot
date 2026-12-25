@@ -3,8 +3,12 @@ config_version=5
 
 [application]
 config/name="ROOFLINE | 越脊"
-config/version="6.0.0"
-boot_splash/image="res://assets/v5beta-boot.png"
+config/version="7.0.0-cinema"
+; Stable final-edition namespace. Do not reuse the demo's user:// or change
+; this name at every patch: only an explicitly new profile generation.
+config/use_custom_user_dir=true
+config/custom_user_dir_name="Roofline-V7-Cinema-Final"
+boot_splash/image="res://assets/v64-boot.png"
 boot_splash/bg_color=Color(0.024, 0.055, 0.086, 1)
 run/main_scene="res://main.tscn"
 config/features=PackedStringArray("4.5", "GL Compatibility")

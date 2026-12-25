@@ -72,6 +72,9 @@ var _rig_fabric: ShaderMaterial
 var _wind := 0.
 var _flight_requested := false
 var _flight := 0.
+var _pilot := Vector3.ZERO
+var _pilot_input := Vector3.ZERO
+var _pilot_space := Vector2.ONE
 var _tether_anchor := Vector3.ZERO
 var _tether_active := false
 var _draw_line := 0.
@@ -251,7 +254,8 @@ func _laminate(source: Mesh, mount: StringName) -> ArrayMesh:
 	arrays[Mesh.ARRAY_INDEX] = indices
 	var cut := ArrayMesh.new()
 	cut.resource_name = "Tideglass_" + str(mount)
-	cut.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	var tiers := preload("res://game/v7_garment_lod.gd").layers(source,mount,indices)
+	cut.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], tiers)
 	return cut
 
 func _fit_outfit(joint: Node3D) -> void:
@@ -269,15 +273,14 @@ func _fit_outfit(joint: Node3D) -> void:
 	joint.add_child(skin)
 
 func _weave_texture() -> Texture2D:
-	# Dithered opposing yarn directions, encoded as tiny tangent-space slopes.
-	var img := Image.create_empty(32, 32, false, Image.FORMAT_RGB8)
-	for y in range(32):
-		for x in range(32):
-			var v := sin(float(x + y) * PI / 2.0) + (.8 if y%16==0 else -.05)
-			var w := sin(float(x - y) * PI / 2.0) + (.8 if x%16==0 else -.05)
-			img.set_pixel(x, y, Color(0.5 + 0.12 * v, 0.5 + 0.09 * w, 1.0))
-	img.generate_mipmaps()
-	return ImageTexture.create_from_image(img)
+	# Offline woven slopes + wear (linear RGB). One shared mip chain.
+	return preload("res://assets/v7/garments/swallow_weave.png")
+
+# V7: send the already-solved four local rotations to the cut gussets.
+# A dedicated visual parameter, never used to solve or modify a pose.
+func _fold_rotation(joint: Node3D) -> Vector4:
+	var q := joint.quaternion
+	return Vector4(q.x, q.y, q.z, q.w)
 
 func _joint(parent: Node3D, label: String, at: Vector3) -> Node3D:
 	var n := Node3D.new()
@@ -342,8 +345,17 @@ func set_contact_hint(anticipate: float, normal: Vector3, drift: Vector3, turnin
 
 ## Presentation only: the story director still owns every launch, pull,
 ## landing and release. The physical capsule never follows a costume.
+func set_pilot_trim(bank: float, lift: bool, brake: bool) -> void:
+	_pilot_input = Vector3(clampf(bank,-1.,1.),1. if lift else 0.,1. if brake else 0.)
+
+func set_pilot_span(clearance: Vector2) -> void:
+	_pilot_space = clearance
+
 func set_flight_pose(enabled: bool) -> void:
 	_flight_requested = enabled
+	if not enabled:
+		_pilot_input = Vector3.ZERO
+		_pilot_space = Vector2.ONE
 
 func set_tether(world_pos: Vector3) -> void:
 	_tether_active = world_pos != Vector3.ZERO
@@ -406,6 +418,9 @@ func reset_motion() -> void:
 	_wind = 0.
 	_flight_requested = false
 	_flight = 0.
+	_pilot = Vector3.ZERO
+	_pilot_input = Vector3.ZERO
+	_pilot_space = Vector2.ONE
 	_draw_line = 0.
 	_tether_active = false
 	_flutter = 0.
@@ -775,6 +790,9 @@ func set_pose(state: String, speed: float, velocity: Vector3, dt: float) -> void
 	_draw_line = move_toward(_draw_line,1.0 if _tether_active else 0.0,dt*(13. if _tether_active else 8.)) if can_pull else 0.
 	_flight = move_toward(_flight,1.0 if _flight_requested else 0.0,dt*(4.85 if _flight_requested else 7.8)) if key in AIR_KEYS else 0.
 	var fly := smoothstep(.0,1.,_flight) * (1.-_landing)
+	if _flight>.001:
+		_pilot = _pilot.lerp(_pilot_input,1.-exp(-dt*12.5))
+	else: _pilot = Vector3.ZERO
 	_tailoring(dt,key,p,step,running)
 	if _first_person:
 		_body_stale = true
@@ -897,14 +915,17 @@ func set_pose(state: String, speed: float, velocity: Vector3, dt: float) -> void
 		if fly > .001:
 			# Weight travels into the broad back strap. Keep the head up,
 			# shoulders banked and both legs trailing until landing prep.
-			root_y = lerpf(root_y,.945,fly)
-			root_z = lerpf(root_z,.138,fly)
-			lean = lerpf(lean,-.973+.045*breath,fly)
-			twist = lerpf(twist,-.14*banking,fly)
-			sway = lerpf(sway,-.29*banking+.03*shift,fly)
-			hip_turn = lerpf(hip_turn,.04*banking,fly)
-			hip_roll = lerpf(hip_roll,-.175*banking,fly)
-			look = lerpf(look,.68,fly)
+			var steer := .28*banking+.72*_pilot.x
+			var light := _pilot.y
+			var flare := _pilot.z
+			root_y = lerpf(root_y,.945+.044*light-.115*flare,fly)
+			root_z = lerpf(root_z,.138-.102*flare,fly)
+			lean = lerpf(lean,-.973+.045*breath+.40*flare+.08*light,fly)
+			twist = lerpf(twist,-.14*steer,fly)
+			sway = lerpf(sway,-.29*steer+.03*shift,fly)
+			hip_turn = lerpf(hip_turn,.04*steer,fly)
+			hip_roll = lerpf(hip_roll,-.175*steer,fly)
+			look = lerpf(look,.68-.28*flare,fly)
 	if hanging:
 		root_y = .833 + .025*absf(hand_wave)+.004*breath
 		root_z = .098 + .021*exp(-4.*state_time)*sin(16.*state_time)
@@ -1149,16 +1170,24 @@ func set_pose(state: String, speed: float, velocity: Vector3, dt: float) -> void
 					wrist -= .15*transfer
 				if fly > .001:
 					var drift := sin(4.8*clock+.65*side)
-					hip = lerpf(hip,-.37 if lead else -.69,fly)
-					knee = lerpf(knee,(-.84 if lead else -.45)+.097*drift,fly)
-					ankle = lerpf(ankle,.217,fly)
-					thigh_roll = lerpf(thigh_roll,side*.207-.06*banking,fly)
-					shoulder = lerpf(shoulder,.22+.084*drift,fly)
-					arm_spread = lerpf(arm_spread,1.36*side-.12*banking,fly)
-					elbow = lerpf(elbow,.32+.07*drift,fly)
-					arm_yaw = lerpf(arm_yaw,side*.09,fly)
-					wrist = lerpf(wrist,-.20,fly)
-					hand_roll = lerpf(hand_roll,side*.20,fly)
+					var steer := _pilot.x*side
+					var lift_gain := _pilot.y
+					var flare := _pilot.z
+					hip = lerpf(hip,(-.78 if lead else -.98)+steer*.30+lift_gain*.08+flare*(1.12 if lead else .72),fly)
+					knee = lerpf(knee,(-.63 if lead else -.37)+.064*drift-.18*steer-.22*lift_gain-.43*flare,fly)
+					ankle = lerpf(ankle,.16+.23*flare-.052*drift,fly)
+					thigh_roll = lerpf(thigh_roll,side*(.175+.07*flare)-.135*_pilot.x,fly)
+					shoulder = lerpf(shoulder,.27+.033*drift-.22*steer-.47*flare,fly)
+					arm_spread = lerpf(arm_spread,(1.27-.41*flare+.11*lift_gain)*side-.147*_pilot.x,fly)
+					elbow = lerpf(elbow,.30+.05*drift+.636*flare+.16*steer,fly)
+					arm_yaw = lerpf(arm_yaw,side*(.09-.17*flare),fly)
+					wrist = lerpf(wrist,-.20-.22*flare,fly)
+					hand_roll = lerpf(hand_roll,side*(.20+.08*steer),fly)
+					var tuck := 1.-smoothstep(.12,.45,_pilot_space[i])
+					arm_spread = lerpf(arm_spread,.024*side,tuck)
+					shoulder = lerpf(shoulder,.61,tuck)
+					elbow = lerpf(elbow,1.14,tuck)
+					arm_yaw = lerpf(arm_yaw,-.033*side,tuck)
 			"wallrun":
 				var near := side*_wall > .0
 				var drive := sin((ph-.115)*TAU)
@@ -1303,6 +1332,11 @@ func set_pose(state: String, speed: float, velocity: Vector3, dt: float) -> void
 	# dangling leg. Using its bottom as a floor would lift palms off the lip.
 	if key in FLOOR_KEYS and (not mounting or not has_grip_target):
 		_ground_clearance(key)
+	if worn_skin != "kite" and _rig_fabric != null:
+		_rig_fabric.set_shader_parameter("knee_l", _fold_rotation(knees[0]))
+		_rig_fabric.set_shader_parameter("knee_r", _fold_rotation(knees[1]))
+		_rig_fabric.set_shader_parameter("elbow_l", _fold_rotation(elbows[0]))
+		_rig_fabric.set_shader_parameter("elbow_r", _fold_rotation(elbows[1]))
 	_surface_hint = false
 	has_grip_target = false
 
@@ -1485,8 +1519,11 @@ func _view_pose(key: String, p: float, dt: float, step: float) -> void:
 			wrist = wrist.lerp(Vector3(-.079,-.136,-.352),_glance)
 			aim = aim.lerp(Vector3(.81,.51,-.35),_glance)
 		if _flight > .001:
-			wrist = wrist.lerp(Vector3(s*.47,-.29+.029*s*_turn,-.43),_flight)
-			aim = aim.lerp(Vector3(-.26*s,.32,-.91),_flight)
+			var compression := _pilot.z
+			var reach := _pilot.x if _fine_motion else 0.
+			wrist = wrist.lerp(Vector3(s*(.46-.116*compression),-.268-.046*s*reach+.033*_pilot.y,-.424+.055*compression),_flight)
+			aim = aim.lerp(Vector3(-.26*s+.061*reach,.29+.147*compression,-.91),_flight)
+			curl = lerpf(curl,-.07-.23*compression,_flight)
 		if i == 0 and _draw_line > .001:
 			wrist = wrist.lerp(Vector3(-.333,-.314,-.648),_draw_line)
 			aim = aim.lerp(Vector3(.30,.17,-.94),_draw_line)

@@ -1,6 +1,8 @@
-越脊 V6 / ROOFLINE
+越脊 ROOFLINE · V7 Cinema
 
-Windows 10 / 11 64 位：完整解压 ZIP，双击顶层 Roofline.exe。
-F5 是「04 剧情模式 · 逆风之城」，按 Enter 继续对话或进入。
-F7 是衣柜。F9 仍有天际逃亡，含 V5.1 高速档。B / F10 保留原模式。
-F1 是手册；F4 是设置；F3 看帧间隔。源码、Blender 原件和中文说明同包。
+使用 Godot 4.5.1 打开 source/project.godot，等待导入后运行。
+Windows 便携包请完整解压后双击 Roofline.exe。
+F5 进入剧情，Tab 打开手记，F4 调画质，V 切换视角。
+E 抓攀或交互，任务需要完成操作并确认。
+本版独立存档，首次启动从空进度开始。
+详细说明见 README.md。

@@ -9,7 +9,7 @@ const Escape = preload("res://game/escape/director.gd")
 var escape := Escape.new()
 var story: Node
 var wardrobe: Node
-const STORY_ENTRY := "res://game/windstory/director.gd"
+const STORY_ENTRY := "res://game/openstory/director.gd"
 const WARDROBE_ENTRY := "res://game/v6_wardrobe.gd"
 
 const Player = preload("res://game/player.gd")
@@ -77,9 +77,12 @@ var _ready_for_ticks: bool = false
 var _graphics_economy := false
 var _reset_guard: float = 0.0
 var _save_file := "user://roofline-record.cfg"
+var _exit_requested := false
 
 func _ready() -> void:
-	get_window().title = "越脊 V6 | ROOFLINE"
+	get_window().title = "越脊 V6.4 | ROOFLINE"
+	get_tree().auto_accept_quit = false
+	get_window().close_requested.connect(_request_exit)
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	if "--qa-shot" in OS.get_cmdline_user_args():
 		_save_file = "user://roofline-qa-record.cfg"
@@ -136,7 +139,7 @@ func _ready() -> void:
 	hud.connect("start_requested", _start_challenge)
 	hud.connect("resume_requested", _resume)
 	hud.connect("restart_requested", _restart)
-	hud.connect("quit_requested", get_tree().quit)
+	hud.connect("quit_requested", _request_exit)
 	if hud.has_signal("free_requested"):
 		hud.connect("free_requested", _start_free)
 	if hud.has_signal("menu_requested"):
@@ -170,7 +173,7 @@ func _ready() -> void:
 		settings.name = "Comfort"
 		add_child(settings)
 		settings.call("setup", self)
-	if ResourceLoader.exists("res://game/windstory/display.gd") and ResourceLoader.exists(STORY_ENTRY):
+	if ResourceLoader.exists(STORY_ENTRY):
 		var entry: Script = load(STORY_ENTRY)
 		if entry and entry.can_instantiate():
 			story = entry.new()
@@ -183,16 +186,23 @@ func _ready() -> void:
 			add_child(wardrobe)
 			wardrobe.call("setup",self)
 
+func _exit_tree() -> void:
+	# The independent story temporarily detaches the original city. Windows
+	# may be closed while it is detached, so release that ownership explicitly.
+	if is_instance_valid(city) and city.get_parent()==null: city.free()
+
 func story_active() -> bool:
 	return is_instance_valid(story) and bool(story.get("active"))
 
 func wardrobe_active() -> bool:
 	return is_instance_valid(wardrobe) and bool(wardrobe.get("active"))
 
+func story_outlook_caption() -> String:
+	return ""
+
 func _open_story() -> void:
 	if phase!="menu" or _atlas_open or settings_open() or wardrobe_active(): return
-	if is_instance_valid(story):
-		story.call("open")
+	if is_instance_valid(story): story.call("open")
 
 func _open_wardrobe() -> void:
 	if phase!="menu" or _atlas_open or settings_open() or story_active(): return
@@ -331,6 +341,12 @@ func _bind(action: StringName, keys: Array) -> void:
 		var e := InputEventKey.new()
 		e.physical_keycode = k
 		InputMap.action_add_event(action, e)
+
+func _request_exit() -> void:
+	if _exit_requested: return
+	_exit_requested = true
+	if is_instance_valid(story): story.call("before_exit")
+	get_tree().quit()
 
 func _show_menu() -> void:
 	if _mode_guide:
@@ -557,7 +573,9 @@ func _sync_map() -> void:
 func _on_focus_lost() -> void:
 	# A tab switch should not spend contract time or leave the runner
 	# walking off a ledge while the window isn't receiving input.
-	if phase != "play" or not _ready_for_ticks: return
+	if not _ready_for_ticks: return
+	if story_active() and story.has_method("focus_lost_on_journey") and story.call("focus_lost_on_journey"): return
+	if phase != "play": return
 	if story_active():
 		story.call("pause_game")
 	elif campaign.active:
@@ -595,7 +613,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if _mode_guide:
 		return
-	if (dispatch.active or campaign.active or escape.active or story_active()) and phase == "play":
+	if (dispatch.active or campaign.active or escape.active) and phase == "play":
 		if event is InputEventKey and event.pressed and not event.echo and (event.keycode == KEY_F1 or event.physical_keycode == KEY_F1):
 			_open_mode_guide()
 			get_viewport().set_input_as_handled()
@@ -848,7 +866,7 @@ func _place_gate(point: Vector3,index: int) -> void:
 func _update_gate_visuals() -> void:
 	for i in range(_gate_nodes.size()):
 		var active := i == current_gate
-		_gate_nodes[i].visible = not free_run and i >= current_gate and i < current_gate + 2
+		_gate_nodes[i].visible = phase != "menu" and not free_run and i >= current_gate and i < current_gate + 2
 		if lessons.active:
 			_gate_nodes[i].visible = lessons.step < 2 and active
 		for j in [1, 2]:
@@ -862,7 +880,7 @@ func _update_gate_visuals() -> void:
 
 func _guidance() -> void:
 	if city.has_method("set_guidance"):
-		var active := not free_run and not _clean_view and (not lessons.active or lessons.step < 2)
+		var active := phase != "menu" and not free_run and not _clean_view and (not lessons.active or lessons.step < 2)
 		var leg := {"spawn":route.spawn, "gates":route.gates.slice(0,2)} if lessons.active else route
 		var retries := maxi(_total_falls, lessons.retry_count) if lessons.active else _total_falls
 		city.call("set_guidance", leg, current_gate, active, retries)

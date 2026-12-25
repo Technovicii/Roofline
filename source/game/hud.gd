@@ -27,6 +27,7 @@ signal mode_guide_closed
 
 const MAP = preload("res://game/field_map.gd")
 const LETTERING = preload("res://game/wordmark.gd")
+const NAV_KEY = preload("res://game/v63menu/nav_button.gd")
 const MINT := Color("82e5d0")
 
 const INK := Color("#0e1b20")
@@ -77,6 +78,17 @@ class Dial extends Control:
 
 var canvas := Control.new()
 var menu := Control.new()
+var _landing := Control.new()
+var _landing_buttons: Array[Button] = []
+var _pause_buttons: Array[Button] = []
+var _landing_parts: Array[Control] = []
+var _navigation: Array[Button] = []
+var _intro_queued := false
+var _guide_shield := Control.new()
+var _focus_before_atlas: Control
+var _focus_before_guide: Control
+var _return_to: Button
+var _atlas_close: Button
 var hud := Control.new()
 var handbook: Control
 var nav_panel := Control.new()
@@ -280,8 +292,8 @@ func _button(parent: Control,txt: String,x: float,y: float,w: float,h: float,imp
 func _wash(parent: Control) -> void:
     var r := TextureRect.new()
     var g := Gradient.new()
-    g.offsets = PackedFloat32Array([0.0,0.29,0.51,0.78,1.0])
-    g.colors = PackedColorArray([Color(0.027,0.064,0.08,0.99),Color(0.037,0.077,0.090,0.91),Color(0.045,0.086,0.10,0.31),Color(0.05,0.095,0.10,0.04),Color(0.05,0.095,0.10,0.1)])
+    g.offsets = PackedFloat32Array([0.0,0.33,0.54,0.78,1.0])
+    g.colors = PackedColorArray([Color(0.027,0.064,0.08,0.99),Color(0.037,0.077,0.090,0.94),Color(0.045,0.086,0.10,0.22),Color(0.05,0.095,0.10,0.04),Color(0.05,0.095,0.10,0.1)])
     var t := GradientTexture2D.new()
     t.width=256
     t.height=2
@@ -293,111 +305,143 @@ func _wash(parent: Control) -> void:
 
 func _make_menu() -> void:
     _wash(menu)
-    _dial(menu,"mark",46,30,43,33)
-    _label(menu,"越 脊",103,24,100,37,24)
-    _label(menu,"R / L     V6   城 市 跑 酷",185,32,272,22,12,SILVER)
-    _rect(menu,48,79,41,2,AMBER)
-    _rect(menu,93,79,360,1,BORDER)
-    menu_status=_label(menu,"",-416,28,371,28,13,PAPER,1.0)
-    menu_status.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
-    _outline(menu_status)
-    _dial(menu,"folio",-99,62,51,12,1.0)
-    _loc(nav_panel,menu,48,-222,458,461,0,0.5)
-    nav_panel.mouse_filter=Control.MOUSE_FILTER_IGNORE
-    title_eyebrow=_label(nav_panel,"",0,0,430,21,12,AMBER)
-    title_large=_label(nav_panel,"", -3,13,456,106,71)
+    _loc(_landing,menu,54,-297,404,594,0,0.5)
+    _landing.name="CityDesk"
+    _landing.mouse_filter=Control.MOUSE_FILTER_IGNORE
     logo=LETTERING.new()
     logo.mouse_filter=Control.MOUSE_FILTER_IGNORE
-    _loc(logo,nav_panel,0,34,405,79)
+    _loc(logo,_landing,1,3,299,59)
+    _rect(_landing,321,5,1,54,Color(PAPER,.44))
+    _label(_landing,"越 脊",339,0,65,36,23)
+    _label(_landing,"V 6 . 4",340,38,68,22,13,AMBER)
+
+    # The entire cover lives in one column. The runner, skyline and lighting
+    # stay visible. Route records and the map now live together under Tab.
+    story_button=_entry(_landing,"WindCarved","三声收到","hero","F5",0,93,398,108,"三个街区，三声回音","04")
+    campaign_button=_entry(_landing,"EchoRelay","回声接力","mode","B",0,211,398,52,"22 章技巧闯关","01")
+    dispatch_button=_entry(_landing,"Dispatch","高空急件","mode","F10",0,263,398,52,"接单与配送","02")
+    escape_button=_entry(_landing,"Escape","天际逃亡","mode","F9",0,315,398,52,"无尽追逐","03")
+    story_button.pressed.connect(_launch.bind(story_button,story_requested))
+    campaign_button.pressed.connect(_launch.bind(campaign_button,campaign_requested))
+    dispatch_button.pressed.connect(_launch.bind(dispatch_button,dispatch_requested))
+    escape_button.pressed.connect(_launch.bind(escape_button,escape_requested))
+
+    selector=Control.new()
+    selector.name="District"
+    selector.mouse_filter=Control.MOUSE_FILTER_IGNORE
+    _loc(selector,_landing,0,390,398,110)
+    var previous := _entry(selector,"Previous","上一条路线","swap","Q",0,0,42,40,"","","prev")
+    previous.pressed.connect(_step_course.bind(-1,true))
+    course_name=_label(selector,"",49,0,113,40,18,PAPER)
+    course_name.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+    course_mini=_label(selector,"",167,0,73,40,14,SILVER)
+    course_mini.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+    var next := _entry(selector,"Next","下一条路线","swap","E",244,0,42,40,"","","next")
+    next.pressed.connect(_step_course.bind(1,true))
+    _rect(selector,297,10,1,20,BORDER)
+    chart_button=_entry(selector,"Atlas","地图","map","Tab",307,0,91,40)
+    chart_button.pressed.connect(func(): atlas_requested.emit())
+    var timed := _entry(selector,"TimeTrial","计时挑战","trial","",0,53,122,49,"","","clock")
+    timed.pressed.connect(_primary)
+    var roam := _entry(selector,"Ramble","自由漫游","trial","",130,53,122,49,"","","roam")
+    roam.pressed.connect(_secondary)
+    practice_button=_entry(selector,"Practice","新手训练","trial","T",260,53,138,49,"","","learn")
+    practice_button.pressed.connect(func(): training_requested.emit())
+    _rect(_landing,0,535,398,1,BORDER)
+    var utility := Control.new()
+    utility.name="Utilities"
+    utility.mouse_filter=Control.MOUSE_FILTER_IGNORE
+    _loc(utility,_landing,0,550,398,44)
+    wardrobe_button=_entry(utility,"Wardrobe","衣柜","utility","F7",0,0,100,44,"","","coat")
+    wardrobe_button.pressed.connect(func(): wardrobe_requested.emit())
+    var guide := _entry(utility,"Guide","手册","utility","F1",104,0,100,44,"","","handbook")
+    guide.pressed.connect(_flip_help)
+    var settings := _entry(utility,"Settings","设置","utility","F4",208,0,100,44,"","","settings")
+    settings.pressed.connect(func(): settings_requested.emit())
+    var leave := _entry(utility,"Quit","退出","utility","",312,0,86,44,"","","leave")
+    leave.pressed.connect(func(): quit_requested.emit())
+    _landing_buttons=[timed,roam,settings,guide,leave]
+    _landing_parts=[logo,story_button,campaign_button,dispatch_button,escape_button,selector,utility]
+    _navigation=[story_button,campaign_button,dispatch_button,escape_button,previous,next,chart_button,timed,roam,practice_button,wardrobe_button,guide,settings,leave]
+    for i in _navigation.size():
+        var b: Button=_navigation[i]
+        b.focus_neighbor_top=b.get_path_to(_navigation[posmod(i-1,_navigation.size())])
+        b.focus_neighbor_bottom=b.get_path_to(_navigation[(i+1)%_navigation.size()])
+        b.focus_previous=b.focus_neighbor_top
+        b.focus_next=b.focus_neighbor_bottom
+
+    # City pause and finish are deliberately separate from the landing page.
+    # Changing an action here never repositions a live title-screen hit target.
+    _loc(nav_panel,menu,48,-222,458,461,0,0.5)
+    nav_panel.mouse_filter=Control.MOUSE_FILTER_IGNORE
+    menu_status=_label(nav_panel,"",0,-68,371,28,13,SILVER)
+    _dial(nav_panel,"mark",0,-46,43,33)
+    _label(nav_panel,"越 脊",53,-47,150,36,21)
+    title_eyebrow=_label(nav_panel,"",0,0,430,21,12,AMBER)
+    title_large=_label(nav_panel,"", -3,13,456,106,71)
     title_cn=_label(nav_panel,"",0,120,425,45,25)
     title_blurb=_label(nav_panel,"",1,176,430,32,17,SILVER)
     finish_data=_label(nav_panel,"",1,208,450,30,15,AMBER)
     result_stats=_label(nav_panel,"",1,242,449,26,14,PAPER)
-    selector=_card(nav_panel,0,143,407,145)
-    course_count=_label(selector,"",16,8,202,22,12,AMBER)
-    course_name=_label(selector,"",15,32,205,36,24,PAPER)
-    course_mini=_label(selector,"",16,70,247,22,13,SILVER)
-    course_best=_label(selector,"",16,96,266,23,13,PAPER)
-    course_medals=_label(selector,"",16,117,339,22,11,SILVER)
-    cover_map=MAP.new()
-    cover_map.mouse_filter=Control.MOUSE_FILTER_IGNORE
-    _loc(cover_map,selector,244,13,98,86)
-    for i in range(2):
-        var swap := _button(selector,"<" if i == 0 else ">",356,12+47*i,40,40)
-        swap.alignment=HORIZONTAL_ALIGNMENT_CENTER
-        swap.tooltip_text="上一条路线 (Q)" if i==0 else "下一条路线 (E)"
-        swap.pressed.connect(_step_course.bind(-1 if i==0 else 1))
     primary_rule=_rect(nav_panel,0,285,55,2,AMBER)
-    play_button=_button(nav_panel,"",0,304,407,48,true)
-    play_button.pressed.connect(_primary)
-    secondary=_button(nav_panel,"",0,363,199,42)
-    secondary.pressed.connect(_secondary)
-    practice_button=_button(nav_panel,"新手训练   /   T",209,304,198,48)
-    practice_button.pressed.connect(func(): training_requested.emit())
-    comfort_button=_button(nav_panel,"游戏设置   /   F4",209,363,198,42)
-    comfort_button.pressed.connect(func(): settings_requested.emit())
-    quit_button=_button(nav_panel,"退出游戏",292,415,115,40)
-    quit_button.pressed.connect(func(): quit_requested.emit())
-    handbook_button=_button(nav_panel,"手册   /   F1",0,415,130,40)
-    handbook_button.pressed.connect(_flip_help)
+    var resume := _button(nav_panel,"",0,304,407,48,true)
+    resume.pressed.connect(_primary)
+    var retry := _button(nav_panel,"",0,363,199,42)
+    retry.pressed.connect(_secondary)
+    var options := _button(nav_panel,"游戏设置   /   F4",209,363,198,42)
+    options.pressed.connect(func(): settings_requested.emit())
+    var quit := _button(nav_panel,"退出游戏",292,415,115,40)
+    quit.pressed.connect(func(): quit_requested.emit())
+    var help := _button(nav_panel,"手册   /   F1",0,415,130,40)
+    help.pressed.connect(_flip_help)
     home_button=_button(nav_panel,"返回主菜单",140,415,142,40)
     home_button.pressed.connect(func(): menu_requested.emit())
-    chart_button=_button(nav_panel,"地图   /   TAB",140,415,142,40)
-    chart_button.pressed.connect(func(): atlas_requested.emit())
-    footnote=_label(menu,"",49,-55,485,25,12,SILVER,0,1)
-    menu_shortcuts = _label(menu,"WASD  移动    /    SPACE  跳跃    /    V  视角",-434,-55,387,25,13,PAPER,1,1)
-    menu_shortcuts.horizontal_alignment=HORIZONTAL_ALIGNMENT_RIGHT
-    _outline(menu_shortcuts)
-    campaign_button = _mode_card("EchoRelay","01 /  剧 情 闯 关","回声接力","二十二章  ·  第十三章可直接开跑","B",84,MINT)
-    campaign_button.pressed.connect(func(): campaign_requested.emit())
-    dispatch_button = _mode_card("Dispatch","02 /  独 立 玩 法","高空急件","接单、选路  ·  把包裹送到目的地","F10",205,AMBER)
-    dispatch_button.pressed.connect(func(): dispatch_requested.emit())
-    escape_button = _mode_card("Escape","03 /  无 限 追 逐","天际逃亡","越跑越快  ·  别让巡隼追上","F9",326,Color("efa79a"))
-    escape_button.pressed.connect(func(): escape_requested.emit())
-    story_button = _mode_card("WindCarved","04 /  剧 情 模 式","逆风之城","雁回市  ·  林渡的三日旅程","F5",447,Color("d4bbff"))
-    story_button.pressed.connect(func(): story_requested.emit())
-    wardrobe_button=_button(menu,"衣柜 · 更换外观     /     F7",0,0,338,37)
-    wardrobe_button.name="Wardrobe"
-    wardrobe_button.anchor_left=1.0
-    wardrobe_button.anchor_right=1.0
-    wardrobe_button.offset_left=-383
-    wardrobe_button.offset_right=-45
-    wardrobe_button.offset_top=561
-    wardrobe_button.offset_bottom=598
-    wardrobe_button.pressed.connect(func(): wardrobe_requested.emit())
+    _pause_buttons=[resume,retry,options,help,quit]
 
-func _mode_card(node_name: String, index: String, name_text: String, sub: String, key: String, y: float, accent: Color) -> Button:
-    var b := _button(menu,"",0,0,338,105)
-    b.name = node_name
-    b.anchor_left = 1.0
-    b.anchor_right = 1.0
-    b.offset_left = -383.0
-    b.offset_right = -45.0
-    b.offset_top = y
-    b.offset_bottom = y + 105.0
-    b.add_theme_stylebox_override("normal",_box(Color("0b2027f4"), accent.darkened(.43)))
-    b.add_theme_stylebox_override("hover",_box(Color("16373d"), accent))
-    b.add_theme_stylebox_override("pressed",_box(Color("0f2b31"), accent))
-    _rect(b,0,0,53,3,accent)
-    _label(b,index,19,10,230,23,12,accent)
-    _label(b,name_text,18,33,236,44,28)
-    _label(b,sub,19,76,290,25,13,SILVER)
-    _rect(b,258,37,57,40,accent)
-    _label(b,key,258,37,57,40,19 if key.length() == 1 else 16,INK).horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER
+func _launch(button: Button, request: Signal) -> void:
+    _return_to=button
+    request.emit()
+    if visible: _return_to=null
+
+func _entry(parent: Control, node_name: String, caption: String, style: String, key: String, x: float, y: float, w: float, h: float, note:="", ordinal:="", icon:="") -> Button:
+    var b := NAV_KEY.new()
+    b.name=node_name
+    b.setup(caption,style,key,note,ordinal,icon,_motion_enabled)
+    _loc(b,parent,x,y,w,h)
     return b
 
-func _outline(label: Label) -> void:
-    label.add_theme_color_override("font_outline_color",Color(0.035,0.066,0.08,0.75))
-    label.add_theme_constant_override("outline_size",4)
+func _motion_enabled() -> bool:
+    # Honor the same option as the game's camera; do not pulse or continually
+    # redraw on an idle menu. Settings are loaded after the very first show.
+    var host := get_parent()
+    if not is_instance_valid(host) or not host.is_inside_tree(): return false
+    var prefs: Node=host.get("settings")
+    return not is_instance_valid(prefs) or not bool(prefs.options.get("reduced_motion",false))
 
-func _step_course(direction: int) -> void:
+func _intro() -> void:
+    if not _landing.is_visible_in_tree() or active_mode!="menu": return
+    if panel_tween and panel_tween.is_valid(): panel_tween.kill()
+    for ctrl in _landing_parts:
+        ctrl.modulate.a=1.0
+    logo.position.x=1.0
+    if not _motion_enabled(): return
+    panel_tween=create_tween().set_parallel()
+    panel_tween.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+    panel_tween.tween_property(logo,"position:x",1.0,0.32).from(-8.0)
+    for i in _landing_parts.size():
+        var item: Control=_landing_parts[i]
+        item.modulate.a=0.22
+        panel_tween.tween_property(item,"modulate:a",1.0,.20).set_delay(.025*float(i))
+
+func _step_course(direction: int, keep_focus:=false) -> void:
     if active_mode=="menu" and not atlas.visible:
         cycle_requested.emit(direction)
-        play_button.grab_focus()
+        if not keep_focus: play_button.grab_focus()
+        if not _motion_enabled(): return
         if chart_fade and chart_fade.is_valid(): chart_fade.kill()
-        selector.modulate.a=0.36
+        selector.modulate.a=0.6
         chart_fade=create_tween()
-        chart_fade.tween_property(selector,"modulate:a",1.0,0.20)
+        chart_fade.tween_property(selector,"modulate:a",1.0,0.16).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 func _rank(seconds: float) -> String:
     if seconds<=0.0: return "未完赛"
@@ -413,13 +457,13 @@ func set_course(city: Node3D, route: Dictionary, index: int, total: int, best: f
     pickup_count=available
     for chart in [cover_map,radar,atlas_map]:
         chart.call("configure",city,route)
-    course_count.text="路线   %02d / %02d      Q  ·  E   切换" % [index+1,total]
+    course_count.text="计时路线    %02d / %02d" % [index+1,total]
     course_name.text=route.title
-    course_mini.text="%d 米    /    %d 个检查点" % [roundi(route.length),route.gates.size()]
+    course_mini.text="%d 米" % roundi(route.length)
     course_best.text="最佳   %s   /   %s" % [_best_text(best),_rank(best)]
     course_medals.text="金  %ds      银  %ds      铜  %ds" % [int(medals[0]),int(medals[1]),int(medals[2])]
     footnote.text="自由漫游   /   已收集 %02d 处风标，共 %02d 处" % [collected,available]
-    menu_status.text="%s   /   %03d M" % [route.title,roundi(route.length)]
+    chart_button.tooltip_text="查看城区地图与纪录  ·  " + str(route.title)
 
 
 func _card(parent: Control,x: float,y: float,w: float,h: float,ax:=0.0,ay:=0.0) -> Control:
@@ -482,10 +526,16 @@ func _make_hud() -> void:
     action_panel.hide()
 
 func _make_handbook() -> void:
+    _root_frame(_guide_shield,canvas,"GuideDismiss")
+    _guide_shield.mouse_filter=Control.MOUSE_FILTER_STOP
+    _rect(_guide_shield,0,0,1,1,Color(0.025,0.045,0.052,0.58)).set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+    _guide_shield.gui_input.connect(_dismiss_guide_pointer)
+    _guide_shield.hide()
     handbook=_card(canvas,-485,-287,447,574,1,0.5)
+    handbook.mouse_filter=Control.MOUSE_FILTER_STOP
     _rect(handbook,0,1,447,573,Color(0.041,0.082,0.094,0.98))
     _rect(handbook,0,0,37,3,AMBER)
-    _label(handbook,"F I E L D   N O T E S     /     V6",23,15,325,18,10,AMBER)
+    _label(handbook,"F I E L D   N O T E S     /     V7 CINEMA",23,15,325,18,10,AMBER)
     _guide_header=_label(handbook,"跑者手册",22,32,269,42,26)
     _guide_tab=_button(handbook,"连招   ›",309,39,113,29)
     _guide_tab.tooltip_text="切换连招说明（Page Down）"
@@ -530,32 +580,48 @@ func _make_atlas() -> void:
     _loc(atlas_map,atlas,-487,-273,546,546,0.5,0.5)
     atlas_map.connect("pin_requested",func(i: int): pin_requested.emit(i))
     var page := _card(atlas,87,-273,400,546,0.5,0.5)
-    _label(page,"R / L    V6    /    C I T Y   A T L A S",26,23,340,22,12,AMBER)
-    atlas_title=_label(page,"",25,52,354,49,29)
+    course_count=_label(page,"",26,23,340,22,14,AMBER)
+    cover_map=MAP.new()
+    cover_map.mouse_filter=Control.MOUSE_FILTER_IGNORE
+    _loc(cover_map,page,269,17,104,78)
+    atlas_title=_label(page,"",25,52,232,49,29)
     atlas_state=_label(page,"",26,108,353,31,17,SILVER)
     _rect(page,26,161,346,1,BORDER)
-    atlas_info=_label(page,"",26,179,350,32,18,PAPER)
-    atlas_detail=_label(page,"",26,215,352,32,15,AMBER)
+    atlas_info=_label(page,"",26,166,350,34,17,PAPER)
+    atlas_detail=_label(page,"",26,204,352,27,15,AMBER)
     _rect(page,26,263,346,1,BORDER)
-    _label(page,"方位   /   上北下南，白色箭头是你",26,282,353,27,14)
-    atlas_legend=_label(page,"",26,314,353,26,14,MINT)
-    _label(page,"浅色屋顶较高，青色连线为步桥。",26,346,353,26,14,SILVER)
-    atlas_hint=_label(page,"",26,406,353,29,14,PAPER)
-    var close := _button(page,"返回     /     TAB",26,463,347,49,true)
-    close.pressed.connect(func(): atlas_requested.emit())
+    course_best=_label(page,"",26,228,354,26,14,PAPER)
+    course_medals=atlas_detail
+    _label(page,"方位   /   上北下南，白色箭头是你",26,275,353,27,14)
+    atlas_legend=_label(page,"",26,300,353,26,14,MINT)
+    _label(page,"浅色屋顶较高，青色连线为步桥。",26,325,353,26,14,SILVER)
+    footnote=_label(page,"",26,355,353,25,13,SILVER)
+    menu_shortcuts=_label(page,"",26,384,353,25,13,SILVER)
+    atlas_hint=_label(page,"",26,418,353,29,14,PAPER)
+    _atlas_close = _button(page,"返回     /     TAB",26,463,347,49,true)
+    _atlas_close.pressed.connect(func(): atlas_requested.emit())
+    # Keep controller and keyboard focus out of the obscured title controls.
+    for attr in ["focus_neighbor_top","focus_neighbor_bottom","focus_neighbor_left","focus_neighbor_right","focus_next","focus_previous"]:
+        _atlas_close.set(attr,NodePath("."))
     atlas.hide()
 
 func set_atlas(opened: bool) -> void:
+    if opened:
+        _focus_before_atlas=get_viewport().gui_get_focus_owner()
     atlas.visible=opened
     handbook.hide()
+    _guide_shield.hide()
     help_visible=false
     if opened:
-        var focus := get_viewport().gui_get_focus_owner()
-        if focus: focus.release_focus()
-        atlas.modulate.a=0.0
-        create_tween().tween_property(atlas,"modulate:a",1.0,0.11)
+        _atlas_close.grab_focus()
+        atlas.modulate.a=1.0
+        if _motion_enabled():
+            create_tween().tween_property(atlas,"modulate:a",1.0,0.11).from(0.20)
     elif active_mode=="menu":
-        play_button.grab_focus()
+        if is_instance_valid(_focus_before_atlas) and _focus_before_atlas.is_visible_in_tree():
+            _focus_before_atlas.grab_focus()
+        else: play_button.grab_focus()
+        _focus_before_atlas=null
 
 func sync_map(pos: Vector3, yaw: float, gate: int, roaming: bool, found: Dictionary, pin: int, district: String, include_atlas := true) -> void:
     if current_course.is_empty(): return
@@ -564,6 +630,10 @@ func sync_map(pos: Vector3, yaw: float, gate: int, roaming: bool, found: Diction
         radar.call("set_live",pos,yaw,gate,roaming,found,pin)
         return
     atlas_map.call("set_live",pos,yaw,gate,roaming,found,pin)
+    cover_map.visible=not roaming
+    course_best.visible=not roaming
+    footnote.visible=not roaming
+    course_count.visible=not roaming
     atlas_title.text="自由漫游" if roaming else current_course.title
     atlas_state.text="%s    /    X %d    Z %d" % [district,roundi(pos.x),roundi(pos.z)]
     footnote.text="自由漫游   /   已收集 %02d 处风标，共 %02d 处" % [found.size(),pickup_count]
@@ -603,10 +673,21 @@ func _flip_help() -> void:
     help_visible=not help_visible
     handbook.visible=help_visible
     guide_toggled.emit(help_visible)
+    _guide_shield.visible=help_visible
     if help_visible:
+        _focus_before_guide=get_viewport().gui_get_focus_owner()
+        if is_instance_valid(_focus_before_guide): _focus_before_guide.release_focus()
         refresh_key_help()
-        handbook.modulate.a=0.0
-        create_tween().tween_property(handbook,"modulate:a",1.0,0.12)
+        handbook.modulate.a=1.0
+        if _motion_enabled(): create_tween().tween_property(handbook,"modulate:a",1.0,0.12).from(0.20)
+    elif is_instance_valid(_focus_before_guide) and _focus_before_guide.is_visible_in_tree():
+        _focus_before_guide.grab_focus()
+        _focus_before_guide=null
+
+func _dismiss_guide_pointer(event: InputEvent) -> void:
+    if event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT and event.pressed and help_visible:
+        _guide_shield.accept_event()
+        _flip_help()
 
 ## Campaign and dispatch have their own HUD. Reuse this handbook without
 ## making the city menu or map receive inputs underneath the active run.
@@ -644,7 +725,32 @@ func _guide_page(page: int) -> void:
     _guide_tab.text="‹   基础" if _guide_advanced else "连招   ›"
     refresh_key_help()
 
+func _menu_gamepad(event: InputEventJoypadButton) -> void:
+    # A controller can browse the landing page. This does not bind gameplay
+    # movement, and never takes ownership from a separate game's modal UI.
+    if not event.pressed or not visible or _embedded_guide or not menu.is_visible_in_tree(): return
+    if get_parent().has_method("settings_open") and get_parent().call("settings_open"): return
+    if atlas.visible:
+        if event.button_index in [JOY_BUTTON_A,JOY_BUTTON_B]: atlas_requested.emit()
+        else: _atlas_close.grab_focus()
+    elif help_visible:
+        if event.button_index==JOY_BUTTON_B: _flip_help()
+        elif event.button_index in [JOY_BUTTON_DPAD_LEFT,JOY_BUTTON_DPAD_RIGHT,JOY_BUTTON_A]: _guide_page(-1)
+    elif active_mode=="menu" and event.button_index in [JOY_BUTTON_LEFT_SHOULDER,JOY_BUTTON_RIGHT_SHOULDER]:
+        _step_course(-1 if event.button_index==JOY_BUTTON_LEFT_SHOULDER else 1)
+    elif active_mode=="pause" and event.button_index==JOY_BUTTON_B:
+        resume_requested.emit()
+    elif event.button_index==JOY_BUTTON_A:
+        var target := get_viewport().gui_get_focus_owner() as Button
+        if not is_instance_valid(target) or not menu.is_ancestor_of(target) or not target.is_visible_in_tree() or target.disabled: return
+        target.pressed.emit()
+    else: return
+    get_viewport().set_input_as_handled()
+
 func _input(event: InputEvent) -> void:
+    if event is InputEventJoypadButton:
+        _menu_gamepad(event)
+        return
     if not event is InputEventKey or not event.pressed or event.echo: return
     var host := get_parent()
     if _embedded_guide:
@@ -672,30 +778,43 @@ func _input(event: InputEvent) -> void:
         _guide_page(1 if event.keycode == KEY_PAGEDOWN else 0)
     elif active_mode=="menu" and not atlas.visible and not help_visible and event.keycode in [KEY_B, KEY_F9, KEY_F10, KEY_F5, KEY_F7]:
         if event.keycode == KEY_F9:
-            escape_requested.emit()
+            _launch(escape_button,escape_requested)
         elif event.keycode == KEY_F10:
-            dispatch_requested.emit()
+            _launch(dispatch_button,dispatch_requested)
         elif event.keycode == KEY_F5:
-            story_requested.emit()
+            _launch(story_button,story_requested)
         elif event.keycode == KEY_F7:
             wardrobe_requested.emit()
         else:
-            campaign_requested.emit()
-    elif active_mode=="menu" and not atlas.visible and not help_visible and (event.keycode==KEY_T or (event.keycode in [KEY_ENTER,KEY_KP_ENTER] and practice_button.has_focus())):
+            _launch(campaign_button,campaign_requested)
+    elif active_mode=="menu" and not atlas.visible and not help_visible and event.keycode==KEY_T:
         training_requested.emit()
+    elif not help_visible and not atlas.visible and active_mode in ["menu","pause","finish"] and event.keycode in [KEY_ENTER,KEY_KP_ENTER]:
+        # The city also has a legacy global Enter shortcut. Explicitly consume
+        # keyboard activation on the press, before it can start a time trial
+        # while the focused Button is still waiting for the key release.
+        var target := get_viewport().gui_get_focus_owner() as Button
+        if not is_instance_valid(target) or not menu.is_ancestor_of(target) or not target.is_visible_in_tree() or target.disabled: return
+        get_viewport().set_input_as_handled()
+        target.pressed.emit()
+        return
     elif event.keycode==KEY_N and training and active_mode=="play" and not help_visible:
         skip_lesson_requested.emit()
     elif event.keycode==KEY_TAB and active_mode in ["menu","play"]:
         if help_visible: _flip_help()
         atlas_requested.emit()
     elif atlas.visible:
-        if event.keycode==KEY_ESCAPE:
+        if event.keycode in [KEY_ESCAPE,KEY_ENTER,KEY_KP_ENTER,KEY_SPACE]:
             atlas_requested.emit()
+        elif event.keycode in [KEY_UP,KEY_DOWN,KEY_LEFT,KEY_RIGHT]:
+            _atlas_close.grab_focus()
         else: return
     elif event.keycode==KEY_F1 or (event.keycode==KEY_ESCAPE and help_visible):
         _flip_help()
     elif active_mode=="play" and event.keycode==KEY_F2:
         instruments_requested.emit()
+    elif help_visible and event.keycode in [KEY_UP,KEY_DOWN,KEY_LEFT,KEY_RIGHT,KEY_ENTER,KEY_KP_ENTER,KEY_SPACE,KEY_Q,KEY_E]:
+        pass
     elif active_mode=="menu" and event.keycode in [KEY_Q,KEY_LEFT,KEY_E,KEY_RIGHT]:
         _step_course(-1 if event.keycode in [KEY_Q,KEY_LEFT] else 1)
     else: return
@@ -707,48 +826,52 @@ func _panel(mode: String) -> void:
     hud.hide()
     menu.show()
     lesson_result.hide()
-    play_button.size.x=199 if mode=="menu" else 407
-    practice_button.visible=mode=="menu"
-    campaign_button.visible=mode=="menu"
-    dispatch_button.visible=mode=="menu"
-    escape_button.visible=mode=="menu"
-    story_button.visible=mode=="menu"
-    wardrobe_button.visible=mode=="menu"
-    comfort_button.visible=mode!="finish"
-    secondary.size.x=407 if mode=="finish" else 199
+    var landing := mode=="menu"
+    _landing.visible=landing
+    nav_panel.visible=not landing
+    var actions: Array=_landing_buttons if landing else _pause_buttons
+    play_button=actions[0]
+    secondary=actions[1]
+    comfort_button=actions[2]
+    handbook_button=actions[3]
+    quit_button=actions[4]
+    if not landing:
+        comfort_button.visible=mode!="finish"
+        secondary.size.x=407 if mode=="finish" else 199
     atlas.hide()
-    logo.visible=mode=="menu"
-    selector.visible=mode=="menu"
-    chart_button.visible=mode=="menu"
-    primary_rule.visible=mode!="menu"
-    for n in [title_large,title_cn,title_blurb,finish_data,result_stats]:
-        n.visible=mode!="menu"
     handbook.hide()
+    _guide_shield.hide()
     help_visible=false
     action_panel.hide()
-    handbook_button.show()
-    home_button.visible=mode!="menu"
+    if chart_fade and chart_fade.is_valid(): chart_fade.kill()
     if panel_tween and panel_tween.is_valid(): panel_tween.kill()
-    nav_panel.modulate.a=0.0
-    panel_tween=create_tween()
-    panel_tween.tween_property(nav_panel,"modulate:a",1.0,0.22).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
+    if landing:
+        # Deferred so a stored reduced-motion preference is already present on boot.
+        if not _intro_queued:
+            _intro_queued=true
+            _start_intro.call_deferred()
+    else:
+        nav_panel.modulate.a=1.0
+        if _motion_enabled():
+            panel_tween=create_tween()
+            panel_tween.tween_property(nav_panel,"modulate:a",1.0,0.19).from(0.20).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
     play_button.grab_focus()
+
+func _start_intro() -> void:
+    _intro_queued=false
+    _intro()
 
 func show_menu() -> void:
     refresh_key_help()
     _panel("menu")
-    title_eyebrow.text="城市天际线    /    S K Y L I N E     S E R I E S"
-    play_button.text="开始计时    /    RUN"
-    secondary.text="自由漫游    /    FREE"
-
 
 func show_pause(checked := 0, total := 0, seconds := 0.0, falls := 0, split_delta := NAN) -> void:
     _panel("pause")
-    menu_status.text="跑者手册   /   STANDBY"
-    title_eyebrow.text="02   /   F I E L D   B R E A K"
-    title_large.text="INTERVAL"
-    title_cn.text="暂 停"
-    title_blurb.text="自由漫游" if free_mode else current_course.title
+    menu_status.text="ROOFLINE    /    V7 CINEMA"
+    title_eyebrow.text="P A U S E"
+    title_large.text="已暂停"
+    title_cn.text="新手训练" if training else ("自由漫游" if free_mode else current_course.title)
+    title_blurb.text="探索城区" if free_mode else "计时挑战"
     result_stats.text="已收集的风标与最佳记录将保留。"
     if free_mode:
         finish_data.text="探索进度  %02d / %02d 风标" % [checked, total]
@@ -759,10 +882,10 @@ func show_pause(checked := 0, total := 0, seconds := 0.0, falls := 0, split_delt
             result_stats.text="上个检查点比个人最佳分段%s。" % margin
         else:
             result_stats.text="重新开始将清空本次路线进度。"
-    play_button.text="继续奔跑       /       RESUME"
+    play_button.text="继续奔跑       /       ESC"
     secondary.text="重新开始"
     if training:
-        title_blurb.text="新手训练"
+        title_blurb.text="基础动作练习"
         finish_data.text="当前练习不计时，可以放心重试。"
         result_stats.text="按 N 可跳过当前练习。"
         secondary.text="重试本节"
@@ -774,6 +897,7 @@ func show_play() -> void:
     menu.hide()
     hud.show()
     handbook.hide()
+    _guide_shield.hide()
     help_visible=false
     guide_timer=0.0
     coach_text.hide()
@@ -783,14 +907,14 @@ func show_play() -> void:
 
 func show_finish(seconds: float,best: float,falls: int=0,pb: bool=false,saved: bool=true) -> void:
     _panel("finish")
-    title_eyebrow.text="03   /   R O U T E   C O M P L E T E"
-    title_large.text="FINISH"
+    title_eyebrow.text="F I N I S H"
+    title_large.text="跑完全程"
     title_cn.text="%s    /    %s" % [current_course.title,_rank(seconds)]
     title_blurb.text="刷新个人最佳" if pb else "路线完成"
     result_stats.text=("坠落  %d 次     ·     金牌目标  %d s" % [falls,int(trophies[0])]) if saved else "本次记录未能写入本机。"
     finish_data.text="本次   %s       /       最佳   %s" % [_time_text(seconds),_best_text(best)]
-    menu_status.text="路线档案   /   COMPLETE"
-    play_button.text="再跑一次       /       REPLAY"
+    menu_status.text="ROOFLINE    /    V7 CINEMA"
+    play_button.text="再跑一次"
     secondary.text="继续自由漫游"
 
 func _time_text(s: float) -> String:
@@ -884,12 +1008,14 @@ func _process(delta: float) -> void:
             coach_text.hide()
 
 func recommend_training(newcomer: bool, completed: bool) -> void:
-    practice_button.text="新手训练   /   推荐  T" if newcomer else ("重温训练   /   T" if completed else "新手训练   /   T")
-    var base := Color("19433f") if newcomer else Color(0.045,0.10,0.12,0.8)
-    practice_button.add_theme_stylebox_override("normal",_box(base,MINT if newcomer else BORDER))
-    if newcomer:
+    practice_button.text="重温训练" if completed else "新手训练"
+    practice_button.accessibility_name=practice_button.text
+    practice_button.tooltip_text="第一次玩？从这里试试六个基础动作。" if newcomer else "在练习区重温动作，不计时。"
+    if is_instance_valid(_return_to) and _return_to.is_visible_in_tree():
+        _return_to.grab_focus()
+    elif newcomer:
         practice_button.grab_focus()
-        footnote.text="第一次玩？按 T 跟练。也可直接开始计时或漫游。"
+    _return_to=null
 
 func _make_practice() -> void:
     lesson_card=_card(hud,-259,24,518,106,0.5)
@@ -1007,11 +1133,11 @@ func refresh_key_help() -> void:
     ]
     var story_help := get_parent().has_method("story_active") and bool(get_parent().call("story_active"))
     if story_help:
-        lesson[9]=[gear,"机械护腕：朝前方可落脚处牵引"]
-        lesson[11]=["TAB / F2","剧情手记与目标  /  隐藏界面"]
-        lesson[12]=["ENTER","推进对白；到目标附近可互动"]
+        lesson[9]=[grab+" / Enter","站稳后与附近的人或物互动"]
+        lesson[11]=["Tab / H","街区地图与手记 / 简洁视野"]
+        lesson[12]=["Enter","与居民交谈；推进对白"]
         if _advanced_detail.size()==6:
-            _advanced_detail[5].text="可滑翔路段，腾空后按住 %s 展翼。\n面对可着陆处按 %s 牵引，再选落点。" % [leap,gear]
+            _advanced_detail[5].text="宽缝前，按住 %s 蓄力，松开后向前跳。\n看好落点，试着抓住对面的屋檐。" % Bindings.caption("precision")
     for i in lesson.size():
         handbook_keys[i].text=lesson[i][0]
         handbook_values[i].text=lesson[i][1]

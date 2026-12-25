@@ -2,6 +2,7 @@ extends Node3D
 ## Four corner inlays frame a walk-through exchange zone. All markings are
 ## instanced or batched and purely visual. Neither feet nor cameras hit them.
 const FONT = preload("res://assets/ui-font.otf")
+const Shop := preload("res://game/v7_works/catalogue.gd")
 const CYAN := Color("5df0dc")
 const AMBER := Color("ffb75d")
 const DARK := Color("192f38")
@@ -63,28 +64,14 @@ func _build_site(tint: Color, delivery: bool) -> Node3D:
 	cargo.position = Vector3(.90,.90,-.89)
 	pad.add_child(cargo)
 	if delivery:
-		var crate := [[Vector3(0,.23,0), Vector3(.87,.105,.70)]]
-		for s in [-1.,1.]:
-			crate.append([Vector3(s*.38,.38,0),Vector3(.11,.25,.70)])
-			crate.append([Vector3(0,.38,s*.30),Vector3(.84,.25,.105)])
-		_boxes(cargo,crate,trim)
+		Shop.service(cargo,&"DockCradle")
 		_boxes(cargo,[[Vector3(0,.32,0),Vector3(.74,.08,.53)],
 			[Vector3(0,.67,0),Vector3(.19,.092,.18)],
 			[Vector3(0,.78,0),Vector3(.41,.1,.18)],
 			[Vector3(0,.89,0),Vector3(.63,.1,.18)],
 			[Vector3(0,1.06,0),Vector3(.21,.36,.18)]],bright)
 	else:
-		_boxes(cargo,[[Vector3.ZERO,Vector3(.84,.53,.61)],
-			[Vector3(0,.255,0),Vector3(.865,.126,.636)]],trim)
-		var straps := []
-		for x in [-.263,.263]:
-			straps.append([Vector3(x,.031,0), Vector3(.091,.61,.651)])
-		straps.append([Vector3(0,.388,0),Vector3(.3,.048,.064)])
-		for s in [-1.,1.]:
-			straps.append([Vector3(s*.122,.346,0),Vector3(.05,.098,.064)])
-		_boxes(cargo,straps,bright)
-		_boxes(cargo,[[Vector3(0,.046,.318),Vector3(.29,.18,.021)],
-			[Vector3(0,.046,-.318),Vector3(.29,.18,.021)]],pale)
+		Shop.service(cargo,&"TransitCase")
 	var label := Label3D.new()
 	label.name = "Label"
 	label.font = FONT

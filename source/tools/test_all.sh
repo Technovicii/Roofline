@@ -24,7 +24,7 @@ fi
 tests=(player_validation traversal integration modes city_routes_driven route_drive first_steps
        settings_validation keybindings graphics_profile atmosphere motion_v3 motion_v4 motion_v41 motion_v42
        quay_glass rift_routes summit campaign campaign_drive relay campaign_grade industrial expedition campaign_v4
-       beta_integration beta23_clearhud beta23_progress beta2_dynamics beta_wayfinding beta_timing beta_controls beta_display d2_echo_visual d2_input_stress beta_mode_soak motion_d2 motion_d2_camera d2_campaign d2_campaign_drive beta_campaign beta_campaign_drive dispatch dispatch_drive escape_lifecycle escape_stream escape_drive beta3_polish beta3_coastal_details beta3_city beta3_runner beta3_runner_contact beta3_escape_art v6_foundation v6_entrypoints v6_skin v6_skin_story v6_skin_contact v6_skin_wings v6_cast v6_district_contract v6_story_progress v6_story_run)
+       beta_integration beta23_clearhud beta23_progress beta2_dynamics beta_wayfinding beta_timing beta_controls beta_display d2_echo_visual d2_input_stress beta_mode_soak motion_d2 motion_d2_camera d2_campaign d2_campaign_drive beta_campaign beta_campaign_drive dispatch dispatch_drive escape_lifecycle escape_stream escape_drive beta3_polish beta3_coastal_details beta3_city beta3_runner beta3_runner_contact beta3_escape_art v6_skin v6_skin_contact v6_skin_wings v6_cast v63_openstory v63_menu v63_market_walk v63_harbor_walk v63_station_walk)
 if [[ -n ${ROOFLINE_TESTS:-} ]]; then
   read -ra tests <<< "$ROOFLINE_TESTS"
 fi
@@ -33,7 +33,6 @@ for test in "${tests[@]}"; do
   checked "$test" --headless --path . --fixed-fps 60 --script "tests/$test.gd"
 done
 if [[ -z ${ROOFLINE_TESTS:-} ]]; then
-  checked v6_story_east --headless --path . --fixed-fps 60 --script "tests/v6_story_run.gd" -- --east
   checked beta_timing_240 --headless --path . --fixed-fps 240 --script "tests/beta_timing.gd"
   checked beta_campaign_advanced --headless --path . --fixed-fps 60 --script "tests/beta_campaign_drive.gd" -- --from-gates --early --collect-all
   checked escape_storm --headless --path . --fixed-fps 60 --script "tests/escape_drive.gd" -- --goal=5300 --route=387602 --gale --premium

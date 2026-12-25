@@ -17,6 +17,7 @@ var batches: Array[MultiMesh] = []
 var counters := PackedInt32Array([0,0,0,0,0])
 var arch: MeshInstance3D
 var district := -1
+var press := preload("res://game/v7_works/stream.gd").new()
 
 static func _prepare() -> void:
     if not catalogue.is_empty(): return
@@ -33,6 +34,7 @@ static func _prepare() -> void:
 
 func setup(roof: Node3D) -> void:
     _prepare()
+    press.setup(roof)
     for i in BAYS.size():
         var mm := MultiMesh.new()
         mm.transform_format = MultiMesh.TRANSFORM_3D
@@ -57,6 +59,7 @@ func setup(roof: Node3D) -> void:
     roof.add_child(arch)
 
 func set_economy(economy: bool) -> void:
+    press.set_economy(economy)
     # The same large silhouettes are preserved even on an iGPU. Fall back
     # only on the distant mid-ring crown and close hardware cast shadows.
     for i in draw.size():
@@ -65,6 +68,7 @@ func set_economy(economy: bool) -> void:
     arch.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF if economy else GeometryInstance3D.SHADOW_CASTING_SETTING_ON
 
 func begin(zone: int,floors: Array=[]) -> void:
+    press.begin(zone,floors)
     counters.fill(0)
     for f: Vector4 in floors:
         var t := Transform3D(Basis.from_scale(Vector3(f.w/8.6,1.,(f.z-f.y)/8.)),Vector3(f.x,0,-(f.y+f.z)*.5))
@@ -82,6 +86,7 @@ func _stamp(i: int,t: Transform3D) -> void:
 func building(x: float,z: float,alt: float,w: float,d: float,side: float,ring: int,featured: bool) -> void:
     var basis := Basis(Vector3(side,0,0),Vector3.UP,Vector3(0,0,side))
     var origin := Vector3(x,alt,z)
+    press.building(x,z,alt,w,d,side,ring)
     if ring==0:
         # Fixed facade registration, separate scale for the equipment above
         # it so cylinders stay round on near-square commercial buildings.
@@ -107,6 +112,7 @@ func gate(x: float) -> void:
     arch.show()
 
 func seal() -> void:
+    press.seal()
     for i in batches.size():
         batches[i].visible_instance_count = counters[i]
         draw[i].visible = counters[i]>0

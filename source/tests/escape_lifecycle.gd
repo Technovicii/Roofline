@@ -145,6 +145,10 @@ func _test() -> void:
 		await _settle()
 	var back := _metrics()
 	_assert(game.phase=="menu" and back.x==base.x and back.y-base.y<20,"menu cycling "+str(back-base))
+	# Current menu restores focus to the tile just exited; select the city
+	# course explicitly instead of assuming Enter means timed city.
+	_tap(KEY_Q)
+	await _settle()
 	_tap(KEY_ENTER)
 	await _settle(8)
 	_assert(game.phase=="play" and not d.active and not player._escape_run and player.get_speed()<.1,"city has no auto-run")

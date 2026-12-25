@@ -6,6 +6,21 @@ extends CharacterBody3D
 signal action_performed(label: String)
 
 const Keys = preload("res://game/keybindings.gd")
+const Flight = preload("res://game/v64_glide.gd")
+var glide := Flight.new()
+var _takeoff_belt := RID()
+var _takeoff_drift := Vector3.ZERO
+
+func configure_glide(allow: bool) -> void:
+	glide.configure(self,allow)
+	_takeoff_belt = RID()
+	_reset_follow()
+	_wing_slide = 0.0
+	_wing_jump_in = false
+	if is_instance_valid(boom):
+		boom.rotation.x = pitch
+		boom.spring_length = 0. if first_person else 3.5
+
 const CHARGE_TIME := 0.55
 const DIVE_GRAVITY := 30.0
 const DIVE_EARLIEST := 0.10
@@ -38,6 +53,7 @@ const TRANSFER_DURATION := 0.56
 const AIR_STEP_LIFT := 5.80
 const SLIDE_LIMIT := 10.30
 const APPROACH_SECONDS := 0.165
+const WING_TUCK_EYE := 1.235
 const LABELS := {
 	"idle": "站立", "walk": "慢行", "run": "跑动", "sprint": "冲刺",
 	"crouch": "蹲伏", "slide": "滑铲", "jump": "腾空", "fall": "下落",
@@ -65,6 +81,13 @@ var _sprint_latched := false
 var _reduced_motion := false
 var _first_fov := 77.0
 var _arm_distance := 3.5
+var _prior_reach := 3.5
+var _prior_ceiling := INF
+var _wing_shoulder := 0.
+var _follow_roof := INF
+var _follow_span := 0.
+var _flank_limit := INF
+var _follow_clamp := INF
 var _arm_stage_frame := -1
 # Presentation-only subframes. The camera and garment leaves can run faster
 # than the fixed motor without moving a bone, hitbox or input sample.
@@ -114,6 +137,8 @@ var _carry_window := 0.0
 var _link_slide := false
 var _vault_crouch := false
 var _deck_slide := 0.0
+var _wing_slide := 0.0
+var _wing_jump_in := false
 var _air_step_used := false
 var _cast_back := false
 var _cast_side := 0.0
@@ -417,6 +442,7 @@ func use_air_step() -> bool:
 	return true
 
 func _clear_requests() -> void:
+	if glide.enabled: glide.clear_requests()
 	_jump_buffer = 0.0
 	_grab_buffer = 0.0
 	_roll_buffer = 0.0
@@ -424,6 +450,8 @@ func _clear_requests() -> void:
 	_late_roll = 0.0
 	_vault_crouch = false
 	_deck_slide = 0.0
+	_wing_slide = 0.0
+	_wing_jump_in = false
 	_link_slide = false
 	_cast_back = false
 	_cast_side = 0.0
@@ -434,9 +462,17 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_PAUSED or what == NOTIFICATION_APPLICATION_FOCUS_OUT:
 		_clear_requests()
 		_hang_jump_held = state == "hang"
+		# Freeze the presented shoulder, not the bare physics boom behind it.
+		# Leave all input clearing above intact. Present again via the live sweep.
+		if what == NOTIFICATION_PAUSED and glide.enabled and not first_person and not _reduced_motion and _wing_shoulder>0. and _sample_written:
+			return
 		_reset_samples()
 
 func _unhandled_input(event: InputEvent) -> void:
+	# A new jump press owns this landing even when a physical key event
+	# arrives one motor step before is_action_just_pressed turns true.
+	if event is InputEventKey and glide.touch_window > 0.0 and event.is_action_pressed("jump"):
+		_wing_jump_in = true
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		yaw = wrapf(yaw - event.screen_relative.x * sensitivity, -PI, PI)
 		pitch = clampf(pitch - event.screen_relative.y * sensitivity, -1.31, 1.24)
@@ -444,6 +480,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		boom.rotation.x = pitch
 
 func _physics_process(dt: float) -> void:
+	var wing_jump := _wing_jump_in
+	_wing_jump_in = false
 	_sample_pose()
 	if _gear_left > 0.0:
 		_gear_left = maxf(0.0, _gear_left - dt)
@@ -598,7 +636,15 @@ func _physics_process(dt: float) -> void:
 	# Releases, jump overrides and runoff over a drop cancel it; no phantom slide.
 	var from_deck := _deck_slide > 0.0 and grounded and crouching and _jump_buffer <= 0.0
 	_deck_slide = maxf(0.0, _deck_slide - dt) if crouching and not grounded and _jump_buffer <= 0.0 else 0.0
-	if grounded and (crouch_edge or from_roll or from_deck) and planar.length() > 5.0 and _roll_left <= 0.0 and _slide_left <= 0.0:
+	# The last fraction of a second before wing contact counts as one plant.
+	# Just holding crouch from takeoff never arms a slide; brake authority,
+	# impact rolls, real support and the standard speed cap all stay intact.
+	var begin_slide := crouch_edge or from_roll or from_deck
+	if grounded and glide.enabled and glide.touch_window > 0.0:
+		var veto := wing_jump or _jump_buffer > 0.0 or Input.is_action_pressed("back") or Input.is_action_pressed("dive")
+		begin_slide = (begin_slide or _wing_slide > 0.0) and crouching and not veto
+	_wing_slide = maxf(0.0, _wing_slide - dt) if crouching and not grounded else 0.0
+	if grounded and begin_slide and planar.length() > 5.0 and _roll_left <= 0.0 and _slide_left <= 0.0:
 		_slide_left = SLIDE_TIME
 		_carry_dir = planar.normalized()
 		# Re-tapping Ctrl should not act as a speed pump.
@@ -657,6 +703,15 @@ func _physics_process(dt: float) -> void:
 	elif _dive_time > 0.0:
 		_dive_time += dt
 
+	var soaring := false
+	if glide.enabled:
+		var free_air := not grounded and not _escape_run and _grounded_once and _grace<=.0 and not _low and _dive_time<=.0 and not _wall_running and _kick_left<=.0
+		soaring = glide.engage(self, free_air, _air_time, planar, input_axis)
+		if soaring: _jump_buffer = 0.0
+		if not soaring or is_on_wall() or Input.is_action_pressed("back") or velocity.y > -1.5:
+			_wing_slide = 0.0
+		elif crouch_edge and crouching:
+			_wing_slide = 0.14
 	var rushing := sprint_enabled() and input_axis.y <= 0.25
 	if launch >= 0.0:
 		planar = _charge_dir * lerpf(5.0, 10.45, launch)
@@ -668,6 +723,10 @@ func _physics_process(dt: float) -> void:
 		# Permit minor steering without a second horizontal impulse.
 		var axis := intent.normalized() if not intent.is_zero_approx() else planar.normalized()
 		planar = planar.move_toward(axis * maxf(0.0, planar.length() - 3.0 * dt), 5.0 * dt)
+	elif soaring:
+		var flight := glide.steer_velocity(self,dt,planar,input_axis,_forward())
+		planar = Vector3(flight.x,0.,flight.z)
+		velocity.y = flight.y
 	elif _escape_run and _kick_left <= 0.0:
 		planar = _escape_planar(planar,grounded,rushing,dt)
 	elif _roll_left > 0.0 or _slide_left > 0.0:
@@ -698,7 +757,7 @@ func _physics_process(dt: float) -> void:
 	velocity.z = planar.z
 	var jumped := false
 	var wall_step := false
-	if not grounded and _dive_time <= 0.0:
+	if not grounded and _dive_time <= 0.0 and not soaring:
 		wall_step = _wall_step(dt, rushing and input_axis.y < -0.35 and not crouching, planar, input_axis.x)
 	if wall_step:
 		# Velocity is already projected onto the wall, or away from it for the kick.
@@ -715,6 +774,7 @@ func _physics_process(dt: float) -> void:
 		# The shoulder is already upright and the foot is planted before
 		# the roll is cancellable. Nothing bypasses the overhead fit test.
 		var slide_link := was_sliding or _carry_window > 0.0
+		var wing_link := glide.enabled and glide.touch_window>0.0 and not was_sliding and _carry_window>0.0
 		_jump_buffer = 0.0
 		_grace = 0.0
 		_slide_left = 0.0
@@ -724,7 +784,11 @@ func _physics_process(dt: float) -> void:
 		_set_low(false)
 		velocity.y = JUMP_SPEED * (JUMP_SCALE if _gear_kind == "jump" else 1.0) * _jump_rate()
 		jumped = true
-		action_performed.emit("滚身接跳" if was_rolling else ("滑铲接跳" if slide_link else "起跳"))
+		action_performed.emit("滚身接跳" if was_rolling else ("翼降接跳" if wing_link else ("滑铲接跳" if slide_link else "起跳")))
+	elif soaring:
+		_wall_grace = 0.0
+		_transfer_left = 0.0
+		_transfer_hint = false
 	elif not grounded:
 		velocity.y = maxf(-37.0, velocity.y - _fall_gravity() * dt)
 	else:
@@ -732,8 +796,12 @@ func _physics_process(dt: float) -> void:
 	var impact_speed := -velocity.y
 	if grounded and not jumped and not _low and planar.length_squared() > 1.0:
 		_step_over_curb(planar * dt)
+	if grounded and glide.enabled:
+		_takeoff_drift = get_platform_velocity()
+		_takeoff_belt = _belt_underfoot(_takeoff_drift)
 	var pre_move := global_position
 	move_and_slide()
+	if glide.enabled: glide.after_move(self,pre_move)
 	if _escape_run and grounded and is_on_wall():
 		var delta_pos := global_position-pre_move
 		# A shallow hit on the exact tangent of a box can cancel both axes.
@@ -746,6 +814,15 @@ func _physics_process(dt: float) -> void:
 	if _wall_running and (is_on_floor() or is_on_ceiling() or get_speed() < 2.0):
 		_clear_wall_run()
 	if is_on_floor() and not grounded:
+		# Godot adds floor drift on takeoff. Re-landing on that very belt
+		# makes velocity floor-relative again. Remove only shared forward
+		# motion: never subtract from a crosswind or force a reverse step.
+		if _takeoff_belt.is_valid() and _takeoff_drift.is_equal_approx(get_platform_velocity()) and _takeoff_belt == _belt_underfoot(_takeoff_drift):
+			var belt := _takeoff_drift
+			var overlap := belt * clampf(velocity.dot(belt) / belt.length_squared(),0.,1.)
+			velocity -= overlap
+			planar -= overlap
+		_takeoff_belt = RID()
 		_clear_wall_run()
 		var tucked := _dive_time > 0.0
 		_dive_time = 0.0
@@ -787,6 +864,15 @@ func _physics_process(dt: float) -> void:
 	else:
 		state = "idle"
 	_animate(dt, input_axis.x)
+
+func _belt_underfoot(drift: Vector3) -> RID:
+	if drift.is_zero_approx() or drift.y != 0.: return RID()
+	for index in get_slide_collision_count():
+		var hit := get_slide_collision(index)
+		var carrier := hit.get_collider() as StaticBody3D
+		if carrier and not carrier is AnimatableBody3D and hit.get_normal().y>.99 and carrier.constant_linear_velocity.is_equal_approx(drift):
+			return carrier.get_rid()
+	return RID()
 
 func _ground_drive(planar: Vector3, intent: Vector3, target: float, running: bool, dt: float) -> Vector3:
 	if intent.is_zero_approx():
@@ -939,6 +1025,7 @@ func _wall_step(dt: float, wants_wall: bool, planar: Vector3, strafe: float) -> 
 	return true
 
 func _launch_kick(planar: Vector3) -> void:
+	_takeoff_belt = RID()
 	_wall_running = false
 	_wall_grace = 0.0
 	_kick_left = KICK_TIME
@@ -976,6 +1063,9 @@ func _can_fit(feet: Vector3, height: float) -> bool:
 	query.exclude = [get_rid()]
 	query.collide_with_areas = false
 	return get_world_3d().direct_space_state.intersect_shape(query, 1).is_empty()
+
+func can_respawn_standing(feet: Vector3) -> bool:
+	return feet.is_finite() and _can_fit(feet,FULL_HEIGHT)
 
 func _set_low(requested: bool) -> void:
 	if _low == requested:
@@ -1108,6 +1198,8 @@ func _settle_grip(dt: float) -> void:
 		_hang_time = 0.11
 
 func _begin_ledge(hit: Dictionary, quick: bool) -> void:
+	_takeoff_belt = RID()
+	if glide.enabled: glide.finish(true)
 	_charge = 0.0
 	_dive_time = 0.0
 	_dive_buffer = 0.0
@@ -1134,6 +1226,8 @@ func _begin_ledge(hit: Dictionary, quick: bool) -> void:
 	_carry_window = 0.0
 	_vault_crouch = false
 	_deck_slide = 0.0
+	_wing_slide = 0.0
+	_wing_jump_in = false
 	_link_slide = false
 	_cast_back = false
 	_air_time = 0.0
@@ -1396,6 +1490,10 @@ func _forecast_landing(dt: float) -> void:
 	_anticipate = lerpf(_anticipate, target, 1.0 - exp(-32.0 * dt))
 
 func _animate(dt: float, strafe: float) -> void:
+	if glide.enabled:
+		glide.update_pose(self,dt,_reduced_motion)
+		if not first_person:
+			boom.spring_length = 3.5 + (0. if _reduced_motion else .85*glide.weight)
 	_forecast_landing(dt)
 	var speed := get_speed()
 	var face := Vector3(velocity.x, 0.0, velocity.z)
@@ -1407,6 +1505,8 @@ func _animate(dt: float, strafe: float) -> void:
 		face = _wall_axis
 	elif state == "charge":
 		face = _charge_dir
+	elif glide.enabled and glide.hovering:
+		face = _forward()
 	elif first_person and face.length() < 0.15:
 		face = _forward()
 	var turn := 0.0
@@ -1437,6 +1537,65 @@ func _animate(dt: float, strafe: float) -> void:
 	if _sampled:
 		_protect_eye()
 
+func _reset_follow() -> void:
+	_prior_reach = 3.5
+	_prior_ceiling = INF
+	_follow_roof = INF
+	_follow_clamp = INF
+	_follow_span = 0.
+	_flank_limit = INF
+	_wing_shoulder = 0.
+
+## A valid body pass can be too low for the raised boom. Sample the real
+## approach (including vertical speed) before the lens reaches the beam.
+## Remember its underside through the length of the trailing camera, then
+## recover independently from the motor, without rotating a mouse view.
+func _follow_clearance(dt: float, speed: float) -> void:
+	_follow_span = maxf(0., _follow_span - maxf(2.,speed)*dt)
+	if _follow_span <= 0.: _follow_roof = INF
+	var at := global_position
+	var rise := maxf(0.,-sin(pitch)-.14) * boom.spring_length
+	if _low or glide.active:
+		for lead in [0.,.11,.22,-.08]:
+			# V can return to chase just after the body clears the lip.
+			# Reacquire it from space, never from an old camera sample.
+			if lead<0. and (not _low or _follow_roof<at.y+1.30): break
+			var origin := at + Vector3.UP*.42 + velocity*float(lead)
+			var hit := _ray(origin,origin+Vector3.UP*2.52)
+			if hit.is_empty() or hit.normal.y>-.55:continue
+			var room := float(hit.position.y) - at.y
+			if room<(.76 if _low or _wing_slide>0. else 1.34):continue
+			var cap := float(hit.position.y)-.23
+			_follow_span = boom.spring_length+.35+minf(0.,speed*float(lead))
+			_follow_roof = minf(_follow_roof,cap)
+			# The roof directly above may be higher than the next lintel.
+			if lead<=0.: _follow_clamp=minf(_follow_clamp,cap)
+	if _follow_span>0.:
+		var top := minf(_follow_clamp,at.y+2.04+.34*glide.weight+rise)
+		# The first predictive duck can start before the lens approaches
+		# the beam. Start from what the user actually saw, not the
+		# nominal un-tilted tower height. An overhead hit above and
+		# the final camera sphere still bypass predictive easing.
+		if _follow_clamp==INF and _low and glide.weight>0. and not _reduced_motion:
+			var eye := camera.get_camera_transform().origin
+			if eye.y>top and _sweep_length(aim.global_position,eye-aim.global_position)>.999:
+				top = eye.y
+		_follow_clamp = move_toward(top,_follow_roof,dt*(8.6+rise*5.5))
+	elif _follow_clamp<INF:
+		_follow_clamp += (5.5+rise*3.5+maxf(0.,velocity.y))*dt
+		if _follow_clamp>at.y+2.50+rise: _follow_clamp=INF
+	# Side-on running: pre-contract for a post instead of alternating
+	# full and minimum zoom between posts. The final sweep is mandatory.
+	_flank_limit = minf(4.35,_flank_limit+dt*4.)
+	if is_on_floor() and speed>3.8 and (absf(velocity.dot(aim.global_basis.x))>3.8 or pitch<-.28):
+		var height := clampf(_follow_roof-at.y,.71,1.55)
+		var side := boom.global_basis.z * boom.spring_length
+		side.y = minf(side.y,_follow_roof-at.y-height)
+		for ahead in [.10,.20]:
+			var origin := at + Vector3.UP*height + velocity*float(ahead)
+			var ratio := _sweep_length(origin,side)
+			if ratio<1.: _flank_limit = minf(_flank_limit,boom.spring_length*ratio)
+
 func _camera_motion(dt: float, speed: float, strafe: float) -> void:
 	# Separate head motion from world movement. Exponential settling remains
 	# stable at different frame rates, and first person never somersaults.
@@ -1450,6 +1609,7 @@ func _camera_motion(dt: float, speed: float, strafe: float) -> void:
 			_foot_phase = fposmod(_foot_phase + dt * (5.5 + speed * 1.02), TAU)
 	_bob_weight = lerpf(_bob_weight, minf(speed, 10.0) if grounded_motion else 0.0, 1.0 - exp(-13.0 * dt))
 	var eye := 1.59 if first_person else 1.57
+	if glide.enabled and not first_person and not _reduced_motion: eye += glide.shoulder_lift()*glide.weight
 	if state == "slide" or state == "roll":
 		eye = 0.73 if first_person else 1.12
 	elif _low:
@@ -1462,6 +1622,12 @@ func _camera_motion(dt: float, speed: float, strafe: float) -> void:
 		eye -= 0.21 * _action_phase() + 0.12 * _anticipate
 	elif not _reduced_motion and state in ["vault", "climb"]:
 		eye -= 0.29 * sin(_action_phase() * PI)
+	if first_person and glide.enabled and _wing_slide>0. and speed>5.:
+		# The low key is already held. Lower the eye a little over the
+		# confirmed walkable patch, ahead of the full slide on contact.
+		# This never shrinks the capsule and does not tilt the view.
+		if (glide.active and _landing_eta<.105) or (is_on_floor() and glide.touch_window>0.):
+			eye = minf(eye, WING_TUCK_EYE)
 	if _escape_run and _escape_cover>0.:
 		_escape_cover = maxf(0.,_escape_cover-maxf(3.,-velocity.z)*dt)
 	if _low and speed > 1.0:
@@ -1484,15 +1650,39 @@ func _camera_motion(dt: float, speed: float, strafe: float) -> void:
 		offset -= 0.058 * _anticipate
 	_eye_lag = clampf((_eye_lag + _last_height - global_position.y) * exp(-17.0 * dt), -offset, offset)
 	_last_height = global_position.y
-	_eye_height = lerpf(_eye_height, eye, 1.0 - exp(-14.0 * dt))
+	if first_person and glide.enabled:
+		# Spend half of the normal descent lag as the wings open. Otherwise
+		# a fast approach can put the lens above the top of the capsule.
+		_eye_lag = minf(_eye_lag, lerpf(.14, .07, glide.weight))
+	var eased := lerpf(_eye_height, eye, 1.0 - exp(-14.0 * dt))
+	# Limit the first step out of a tuck, never the protective drop
+	# under a near beam. The floor and cursor stay fully player-driven.
+	if first_person and glide.enabled and is_on_floor() and not _low:
+		eased = minf(eased,_eye_height+6.6*dt)
+	_eye_height = eased
 	var bob := -cos(_foot_phase * 2.0 - 0.22) * _bob_weight * (0.00155 if first_person else 0.00090)
 	var pivot := _eye_height + bob - _impact + _eye_lag
 	# When the capsule slides under a roof before the eye has eased down, never
 	# let the camera inspect the inside of that roof.
-	if _low or pivot > 1.62:
+	if first_person and glide.enabled and ((_low and pivot>.76) or pivot>1.62):
+		# A centre ray alone only sees a beam once the eye is directly
+		# beneath it. Sweep the camera sphere up from within the crouched
+		# body (or on a high approach): the near plane arrives sooner.
+		var room := pivot-.52
+		var safe_lift := _sweep_length(global_position+Vector3.UP*.52, Vector3.UP*room)
+		if safe_lift<1.0:
+			pivot = .52+room*safe_lift
+			if _low: _eye_height = minf(_eye_height,pivot)
+	elif _low or pivot > 1.62:
 		var ceiling := _ray(global_position + Vector3.UP * 0.43, global_position + Vector3.UP * (pivot + 0.18))
 		if not ceiling.is_empty():
 			pivot = minf(pivot, float(ceiling.position.y) - global_position.y - 0.18)
+	if glide.enabled and not first_person:
+		_follow_clearance(dt, speed)
+		if _follow_clamp<INF:
+			var limit := maxf(.83,_follow_clamp-global_position.y)
+			pivot = minf(pivot,limit)
+			_eye_height = minf(_eye_height,limit)
 	if _escape_run and not first_person:
 		# Ease the chase lens under a beam, do not collapse the 3.5 m arm
 		# into the hood. Hold clearance by travelled distance, then lift.
@@ -1515,6 +1705,7 @@ func _camera_motion(dt: float, speed: float, strafe: float) -> void:
 		_last_yaw = yaw
 		return
 	target_fov += clampf((pace - 4.2) * 1.56, 0.0, 8.0)
+	if glide.enabled: target_fov += 1.6*glide.weight
 	if _escape_run: target_fov += 4.9*smoothstep(9.4,24.,_escape_pace)
 	if state == "wallrun" or state == "wallkick":
 		target_fov += 2.5
@@ -1529,6 +1720,7 @@ func _camera_motion(dt: float, speed: float, strafe: float) -> void:
 	_last_yaw = yaw
 	_turn_inertia = lerpf(_turn_inertia, turn, 1.0 - exp(-7.5 * dt))
 	var tilt := -strafe * 0.022 + _turn_inertia if speed > 2.5 else 0.0
+	if glide.enabled: tilt -= glide.bank * glide.weight * (.006 if first_person else .026)
 	if state == "slide":
 		tilt += 0.085
 	elif state == "roll":
@@ -1616,6 +1808,8 @@ func _sample_pose() -> void:
 	_old_eye = aim.global_position
 	_prior_fov = _lens_fov
 	_prior_bank = _lean
+	_prior_reach = boom.spring_length
+	_prior_ceiling = _follow_clamp
 	var space := camera.global_transform.affine_inverse() if first_person else Transform3D.IDENTITY
 	for i in _joints.size():
 		_previous_pose[i] = space * _joints[i].global_transform
@@ -1659,23 +1853,56 @@ func _process(dt: float) -> void:
 	if not camera.current or _arm_stage_frame == Engine.get_physics_frames():
 		return
 	var offset := _present_subframe(dt)
+	var ceiling := _follow_clamp
+	var length := boom.spring_length
+	if glide.enabled and not first_person and not _reduced_motion:
+		# Add only an optical correction. Neither mouse input nor locomotion
+		# sees a modified pitch or yaw. Cast from this same, rendered pose.
+		var phase := clampf(Engine.get_physics_interpolation_fraction(),0.,1.) if _sampled else 1.
+		boom.rotation.x = pitch + glide.view_offset(pitch,phase)
+		# Match the arm and its under-beam path to the rendered rider.
+		# Ease only a free fold, before the cast: a wall always wins.
+		if length<_arm_distance:
+			length = lerpf(_prior_reach,length,phase)
+			if ceiling==INF:
+				var tail := (_arm_distance-length)*exp(-dt*18.)
+				if tail>.00025: length+=tail
+		if not glide.active and glide.weight>0. and ceiling<_prior_ceiling and _prior_ceiling<INF:
+			ceiling = lerpf(_prior_ceiling,ceiling,phase)
 	var axis := boom.global_basis
 	if first_person:
 		camera.position = axis.transposed() * offset
 		return
-	var length := boom.spring_length
 	var motion := axis.z*length
+	if glide.enabled and not _reduced_motion:
+		_wing_shoulder = lerpf(_wing_shoulder,.61*glide.weight,1.-exp(-dt*11.))
+		if _wing_shoulder<.0005: _wing_shoulder=0.
+		motion += axis.x*_wing_shoulder
+	else: _wing_shoulder = 0.
 	if _escape_run and _escape_tuck>0.:
 		motion.y -= clampf(motion.y-.03,0.,1.5)*_escape_tuck
+	if ceiling<INF:
+		var limited := minf(motion.y, maxf(-.85,ceiling-aim.global_position.y-offset.y))
+		var manual := smoothstep(.45,.68,-pitch)
+		motion.y = lerpf(limited, motion.y, manual)
 	var safe := length * _sweep_length(aim.global_position + offset, motion)
 	# Contract immediately on obstruction. Dampen only the outward stroke.
+	if glide.enabled:
+		safe = minf(safe,maxf(_flank_limit,_arm_distance-dt*(26. if _low else 17.)))
+		# Respect a deliberate overhead look; shorten along the requested
+		# angle rather than flattening the arm and losing the runner.
+		if pitch<-.45 and _follow_span>length+.04 and _follow_roof-global_position.y<2.6:
+			var compact := lerpf(length,.18,smoothstep(.45,.56,-pitch))
+			safe = minf(safe,maxf(compact,_arm_distance-dt*25.5))
+		if _follow_span>1.90 and _follow_roof-global_position.y<1.34 and (_low or _arm_distance<2.):
+			safe = minf(safe,maxf(1.52,_arm_distance-dt*10.))
 	if safe < _arm_distance:
 		_arm_distance = safe
 	else:
 		_arm_distance = lerpf(_arm_distance, safe, 1.0 - exp(-10.0 * dt))
 		if safe - _arm_distance < 0.002:
 			_arm_distance = safe
-	if _escape_run and _escape_tuck>0. and length>.001:
+	if ((_escape_run and _escape_tuck>0.) or _wing_shoulder>.0 or _follow_clamp<INF) and length>.001:
 		camera.position = axis.transposed()*(offset+motion*(_arm_distance/length))
 	else:
 		camera.position = Vector3.BACK * _arm_distance + axis.transposed() * offset
@@ -1684,9 +1911,17 @@ func _process(dt: float) -> void:
 
 func set_first_person(enabled: bool) -> void:
 	first_person = enabled
+	if enabled and glide.enabled:
+		# A mid-flight V switch must not inherit the elevated chase pivot.
+		var upper := WING_TUCK_EYE if _wing_slide>0. else 1.59
+		_eye_height = minf(_eye_height, .81 if _low else upper)
+	_reset_follow()
 	if avatar_pivot != null:
 		avatar_pivot.visible = not enabled
 	if boom != null:
+		if glide.enabled:
+			boom.rotation.x = pitch
+			glide.reset_view()
 		boom.spring_length = 0.0 if enabled else 3.5
 	if camera != null:
 		if _reduced_motion:
@@ -1704,6 +1939,7 @@ func get_speed() -> float:
 	return Vector2(motion.x, motion.z).length()
 
 func get_state_label() -> String:
+	if glide.active: return glide.caption()
 	if state == "idle" and _toggle_sprint and _sprint_latched:
 		return "疾跑待命"
 	if state == "hang" and absf(_shimmy_speed) > 0.1:
@@ -1755,6 +1991,11 @@ func get_hint() -> String:
 	return ""
 
 func respawn(at: Vector3, facing: Vector3 = Vector3.FORWARD) -> void:
+	_takeoff_belt = RID()
+	if glide.enabled:
+		glide.reset()
+		_reset_follow()
+		if is_instance_valid(boom): boom.spring_length = 0. if first_person else 3.5
 	global_position = at
 	_escape_run = false
 	_escape_pace = SPRINT_SPEED

@@ -34,7 +34,6 @@ var _clock := 0.0
 var _spin := 0.0
 var _light: StandardMaterial3D
 var _hubs: Array[Node3D] = []
-var _cube := BoxMesh.new()
 var _shell := Node3D.new()
 var _prev := Transform3D.IDENTITY
 
@@ -42,46 +41,11 @@ func _ready() -> void:
 	name = "Gannet"
 	add_child(_shell)
 	_trail.resize(LIMIT)
-	var onyx := _surface(Color("182431"),.47)
-	var enamel := _surface(Color("d6d8c8"),.27)
-	var red := _surface(Color("ba3d27"),.33)
-	var gold := _surface(Color("eb913a"),.32)
-	var glass := _surface(Color("0b1a29"),.71)
 	_light = _surface(Color("ff553d"),.19)
 	_light.emission_enabled = true
 	_light.emission = Color("ff432c")
 	_light.emission_energy_multiplier = 2.35
-	# Folded stabilisers and two shrouded ducted fans. Each shroud is
-	# concentric with the fan but remains stationary around the hub.
-	var torus := TorusMesh.new()
-	torus.inner_radius = .39
-	torus.outer_radius = .47
-	torus.rings = 32
-	torus.ring_segments = 8
-	for s: int in [-1,1]:
-		var fan := Node3D.new()
-		fan.position = Vector3(s*.95,.1,.03)
-		fan.rotation.x = .48
-		_shell.add_child(fan)
-		_piece(fan,torus,Vector3.ZERO,Vector3.ONE,enamel)
-		_piece(fan,torus,Vector3(0,.025,0),Vector3(.902,.72,.902),_light)
-		_piece(fan,_cube,Vector3.ZERO,Vector3(.18,.25,.18),red)
-		var hub := Node3D.new()
-		fan.add_child(hub)
-		_hubs.append(hub)
-		for j in 3:
-			_piece(hub,_cube,Vector3.ZERO,Vector3(.079,.029,.737),onyx,Vector3(.034,PI*j/3.,.09))
-		_piece(_shell,_cube,Vector3(s*.51,.05,.024),Vector3(.72,.13,.28),onyx,Vector3(0,0,s*.22))
-		_piece(_shell,_cube,Vector3(s*.43,.08,.55),Vector3(.086,.58,.42),red,Vector3(.38,0,-.46*s))
-		_piece(_shell,_cube,Vector3(s*.38,.004,-.18),Vector3(.146,.16,.51),gold,Vector3(.16,0,0))
-		_piece(_shell,_cube,Vector3(s*.39,.05,-.45),Vector3(.082,.077,.069),_light)
-	_piece(_shell,_cube,Vector3(0,.02,0),Vector3(.75,.50,1.05),onyx)
-	_piece(_shell,_cube,Vector3(0,.20,.01),Vector3(.76,.22,1.04),red,Vector3(-.105,0,0))
-	_piece(_shell,_cube,Vector3(0,.32,.12),Vector3(.38,.095,.60),enamel,Vector3(-.105,0,0))
-	_piece(_shell,_cube,Vector3(0,-.12,-.36),Vector3(.69,.21,.47),enamel,Vector3(.10,0,0))
-	_piece(_shell,_cube,Vector3(0,.035,-.59),Vector3(.70,.26,.16),glass)
-	_piece(_shell,_cube,Vector3(0,.041,-.677),Vector3(.55,.061,.017),_light)
-	_piece(_shell,_cube,Vector3(0,-.27,.17),Vector3(.39,.14,.48),red)
+	preload("res://game/v7_gannet.gd").install(_shell,_light,_hubs)
 	reset(false)
 
 func _surface(c: Color,m: float) -> StandardMaterial3D:
@@ -90,13 +54,6 @@ func _surface(c: Color,m: float) -> StandardMaterial3D:
 	mat.metallic = m
 	mat.roughness = .40
 	return mat
-
-func _piece(parent: Node,mesh: Mesh,p: Vector3,s: Vector3,surf: Material,rot := Vector3.ZERO) -> void:
-	var n := MeshInstance3D.new()
-	n.mesh = mesh
-	n.material_override = surf
-	n.transform = Transform3D(Basis.from_euler(rot).scaled_local(s),p)
-	parent.add_child(n)
 
 func reset(hard: bool) -> void:
 	relaxed = not hard

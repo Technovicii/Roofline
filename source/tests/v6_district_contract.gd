@@ -33,9 +33,10 @@ func _start():
 			await _frame()
 			var find:=s.place.find_children("*","MeshInstance3D",true,false) as Array
 			_check(not find.is_empty() and s.bodies.size()>=10,"real meshes & authored collision markers "+str(s.DISTRICTS[i]))
-			var ray:=PhysicsRayQueryParameters3D.create(Vector3(0,2.8,0),Vector3(0,-1.1,0),1,[g.player.get_rid()])
+			var start_pos: Vector3 = s.urban.pos(0) if s.urban.active() else Vector3.ZERO
+			var ray:=PhysicsRayQueryParameters3D.create(start_pos+Vector3.UP*1.1,start_pos-Vector3.UP*1.1,1,[g.player.get_rid()])
 			var vis: Dictionary=s.get_world_3d().direct_space_state.intersect_ray(ray)
-			_check(not vis.is_empty() and absf(vis.position.y)<.19,"coherent floor at player spawn "+str(s.DISTRICTS[i]))
+			_check(not vis.is_empty() and absf(vis.position.y-start_pos.y)<.19,"coherent floor at authored player spawn "+str(s.DISTRICTS[i]))
 			var count:=_global_nodes()
 			if lap==0: snapshots[i]=count
 			else:

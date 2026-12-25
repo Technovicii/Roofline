@@ -1,0 +1,106 @@
+{
+  "inner": {
+    "count": 79,
+    "usage": {
+      "ground": 1,
+      "copper": 1,
+      "deck": 9,
+      "rose": 6,
+      "lip": 4,
+      "clock": 1,
+      "teal": 13,
+      "cream": 10,
+      "ochre": 6,
+      "stack": 17,
+      "vault": 4,
+      "gate": 3,
+      "stall": 4
+    }
+  },
+  "outer": {
+    "count": 338,
+    "usage": {
+      "ground": 8,
+      "low": 21,
+      "dock": 4,
+      "hall": 15,
+      "paint": 4,
+      "gate": 1,
+      "indigo": 23,
+      "lacquer": 21,
+      "ink": 40,
+      "brick": 38,
+      "plinth": 34,
+      "court": 45,
+      "boat": 2,
+      "slip": 2,
+      "monument": 1,
+      "rail": 5,
+      "teal": 27,
+      "deck": 10,
+      "loom": 2,
+      "stone": 16,
+      "freight": 19
+    }
+  },
+  "inventory": {
+    "market.glb": {
+      "size": 74135468,
+      "nodes": 838,
+      "meshes": 70,
+      "vertices": 1574259,
+      "triangles": 829798,
+      "materials": [
+        "Enamel and linen",
+        "Pitted render",
+        "Wet lacquer",
+        "Brushed alloy",
+        "Weathered larch",
+        "Filament ~",
+        "Filament !",
+        "Sycamore sprays",
+        "LoomSilk",
+        "Inhabited skyline",
+        "Filament *",
+        "Filament +"
+      ]
+    },
+    "market_ropeway.glb": {
+      "size": 1741028,
+      "nodes": 9,
+      "meshes": 9,
+      "vertices": 9841,
+      "triangles": 5254,
+      "materials": [
+        "Enamel and linen",
+        "Brushed alloy",
+        "Weathered larch",
+        "Filament !",
+        "Filament ~",
+        "Filament *"
+      ]
+    },
+    "market_weaver.glb": {
+      "size": 193108,
+      "nodes": 1,
+      "meshes": 1,
+      "vertices": 4990,
+      "triangles": 2028,
+      "materials": [
+        "Indigo, maple and thread"
+      ]
+    }
+  },
+  "sha256": {
+    "project.godot": "dfdcf0c8a8cc9bc0530736f603c5a918448b0214b838105f9277f1bc33f4093e",
+    "game/openstory/market.gd": "e3b851a1c91e4644f8aeea800d104346baa853aeb3e47ff65f711850eb5c08b4",
+    "game/openstory/market_loom.gd": "8d2b2204bf4d0e52ab8db139a7fdd49f5cc5d4b5abac7cad33356c60a4f65617",
+    "game/openstory/market_morning.gd": "6635f826a17f8596127fd27427279df390c6d5bad0356f7c759527d0a0270bba",
+    "game/openstory/market_potter.gd": "536c00ac43d2d1414237c0fee1ec6824648e09528df2a26341a49a1bb0d7d667",
+    "game/openstory/market_quays.gd": "5875f07b5f9a7b93d4ff2c2e3e401fdbdf5efa44762378b33235cb4a6fa0d237",
+    "game/openstory/market_ropeway.gd": "8b5b23b1014854cd32ae4b6f10f0869fab50f23cc33ae79c590db337a95b1293",
+    "game/openstory/stage.gd": "6c95f81c2c41295f97684651014b8c38629002f008d671a98504194030301106",
+    "game/openstory/director.gd": "e4fb1d4e8f1b530f00dc737784091638077a7436799f5f9afed32f107151cdf7",
+    "assets/v63/market/market.glb": "850a3b42a105a716e47ffcf1b70f47e86d6ca585f41be0905ef1dc860d11c829"
+  }
+}

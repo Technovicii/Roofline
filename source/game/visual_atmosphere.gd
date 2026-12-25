@@ -193,6 +193,8 @@ static func install(host: Node3D) -> WorldEnvironment:
 
 class Lighting extends WorldEnvironment:
 	signal preset_changed(index: int)
+	# A mounted story owns the district view, even while F4 pauses play.
+	signal visual_budget_changed
 
 	# Graphics quality only changes rendering costs. It must not change
 	# the route, weather selection, sound level or any accessibility toggle.
@@ -317,11 +319,13 @@ class Lighting extends WorldEnvironment:
 			flight.multimesh.visible_instance_count = mini(COUNT_BIRDS[_quality], flight.multimesh.instance_count)
 			flight.visibility_range_end = [100.0, 160.0, 230.0][_quality]
 		_refresh_weather()
+		visual_budget_changed.emit()
 
 	func set_reduced_motion(value: bool) -> void:
 		if _quiet == value: return
 		_quiet = value
 		_refresh_weather()
+		visual_budget_changed.emit()
 
 	func _refresh_weather() -> void:
 		cinema.configure(3 if _low_spec else _quality, chapter_profile, preset, sun.basis.z, _rain_particles, _quiet)

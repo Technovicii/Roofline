@@ -1,0 +1,362 @@
+[
+  {
+    "part": "SaffronBay",
+    "stop_m": 68,
+    "min_quality": 1,
+    "triangles": 230,
+    "cells": 16,
+    "instances": 498
+  },
+  {
+    "part": "MoonCasement",
+    "stop_m": 68,
+    "min_quality": 1,
+    "triangles": 148,
+    "cells": 16,
+    "instances": 505
+  },
+  {
+    "part": "CloudLattice",
+    "stop_m": 44,
+    "min_quality": 2,
+    "triangles": 152,
+    "cells": 32,
+    "instances": 200
+  },
+  {
+    "part": "TeaArchive",
+    "stop_m": 39,
+    "min_quality": 2,
+    "triangles": 2120,
+    "cells": 11,
+    "instances": 38
+  },
+  {
+    "part": "Weft",
+    "stop_m": 39,
+    "min_quality": 2,
+    "triangles": 460,
+    "cells": 11,
+    "instances": 35
+  },
+  {
+    "part": "Ledgers",
+    "stop_m": 39,
+    "min_quality": 2,
+    "triangles": 728,
+    "cells": 12,
+    "instances": 51
+  },
+  {
+    "part": "TeaShutter",
+    "stop_m": 51,
+    "min_quality": 1,
+    "triangles": 304,
+    "cells": 16,
+    "instances": 86
+  },
+  {
+    "part": "DockWindow",
+    "stop_m": 72,
+    "min_quality": 1,
+    "triangles": 48,
+    "cells": 91,
+    "instances": 7037
+  },
+  {
+    "part": "DockLace",
+    "stop_m": 34,
+    "min_quality": 2,
+    "triangles": 60,
+    "cells": 121,
+    "instances": 3993
+  },
+  {
+    "part": "ReedShade",
+    "stop_m": 57,
+    "min_quality": 1,
+    "triangles": 58,
+    "cells": 97,
+    "instances": 1456
+  },
+  {
+    "part": "RainHeader",
+    "stop_m": 78,
+    "min_quality": 1,
+    "triangles": 86,
+    "cells": 64,
+    "instances": 3471
+  },
+  {
+    "part": "DropPipe",
+    "stop_m": 55,
+    "min_quality": 1,
+    "triangles": 210,
+    "cells": 64,
+    "instances": 619
+  },
+  {
+    "part": "Scupper",
+    "stop_m": 56,
+    "min_quality": 2,
+    "triangles": 436,
+    "cells": 90,
+    "instances": 430
+  },
+  {
+    "part": "Clearway",
+    "stop_m": 52,
+    "min_quality": 2,
+    "triangles": 412,
+    "cells": 43,
+    "instances": 82
+  },
+  {
+    "part": "LeadFold",
+    "stop_m": 48,
+    "min_quality": 1,
+    "triangles": 72,
+    "cells": 64,
+    "instances": 1939
+  },
+  {
+    "part": "TeaCircle",
+    "stop_m": 74,
+    "min_quality": 1,
+    "triangles": 5120,
+    "cells": 2,
+    "instances": 2
+  },
+  {
+    "part": "ChimeBezel",
+    "stop_m": 165,
+    "min_quality": 0,
+    "triangles": 3120,
+    "cells": 3,
+    "instances": 8
+  },
+  {
+    "part": "SpireRegister",
+    "stop_m": 106,
+    "min_quality": 0,
+    "triangles": 2604,
+    "cells": 1,
+    "instances": 4
+  },
+  {
+    "part": "WindOrchestra",
+    "stop_m": 176,
+    "min_quality": 0,
+    "triangles": 1532,
+    "cells": 1,
+    "instances": 4
+  },
+  {
+    "part": "Watchhouse",
+    "stop_m": 122,
+    "min_quality": 0,
+    "triangles": 1096,
+    "cells": 3,
+    "instances": 4
+  },
+  {
+    "part": "RainBird",
+    "stop_m": 106,
+    "min_quality": 1,
+    "triangles": 308,
+    "cells": 5,
+    "instances": 110
+  },
+  {
+    "part": "HighGables",
+    "stop_m": 205,
+    "min_quality": 0,
+    "triangles": 16828,
+    "cells": 1,
+    "instances": 1
+  },
+  {
+    "part": "Repeater",
+    "stop_m": 52,
+    "min_quality": 1,
+    "triangles": 1060,
+    "cells": 1,
+    "instances": 1
+  },
+  {
+    "part": "RidgeEave",
+    "stop_m": 0,
+    "min_quality": 0,
+    "triangles": 176,
+    "cells": 5,
+    "instances": 22
+  },
+  {
+    "part": "RidgeTempleFoot",
+    "stop_m": 0,
+    "min_quality": 1,
+    "triangles": 352,
+    "cells": 5,
+    "instances": 5
+  },
+  {
+    "part": "RidgeFir",
+    "stop_m": 0,
+    "min_quality": 1,
+    "triangles": 84,
+    "cells": 26,
+    "instances": 882
+  },
+  {
+    "part": "RidgeCypress",
+    "stop_m": 0,
+    "min_quality": 1,
+    "triangles": 62,
+    "cells": 26,
+    "instances": 424
+  },
+  {
+    "part": "RidgeJuniper",
+    "stop_m": 0,
+    "min_quality": 2,
+    "triangles": 52,
+    "cells": 12,
+    "instances": 506
+  },
+  {
+    "part": "RidgeSeawall",
+    "stop_m": 0,
+    "min_quality": 0,
+    "triangles": 27,
+    "cells": 11,
+    "instances": 123
+  },
+  {
+    "part": "RidgeShoreHouse",
+    "stop_m": 0,
+    "min_quality": 1,
+    "triangles": 144,
+    "cells": 11,
+    "instances": 61
+  },
+  {
+    "part": "RidgeCuringLoft",
+    "stop_m": 0,
+    "min_quality": 1,
+    "triangles": 240,
+    "cells": 9,
+    "instances": 23
+  },
+  {
+    "part": "BronzeChest",
+    "stop_m": 42,
+    "min_quality": 2,
+    "triangles": 542,
+    "cells": 10,
+    "instances": 17
+  },
+  {
+    "part": "Fanlight",
+    "stop_m": 49,
+    "min_quality": 1,
+    "triangles": 252,
+    "cells": 16,
+    "instances": 76
+  },
+  {
+    "part": "Draper",
+    "stop_m": 44,
+    "min_quality": 2,
+    "triangles": 408,
+    "cells": 15,
+    "instances": 54
+  },
+  {
+    "part": "SundialBlind",
+    "stop_m": 49,
+    "min_quality": 1,
+    "triangles": 372,
+    "cells": 17,
+    "instances": 169
+  },
+  {
+    "part": "CisternDrum",
+    "stop_m": 126,
+    "min_quality": 0,
+    "triangles": 3572,
+    "cells": 1,
+    "instances": 1
+  },
+  {
+    "part": "PumpWorks",
+    "stop_m": 59,
+    "min_quality": 1,
+    "triangles": 1836,
+    "cells": 1,
+    "instances": 1
+  },
+  {
+    "part": "ShippingSafe",
+    "stop_m": 48,
+    "min_quality": 1,
+    "triangles": 1828,
+    "cells": 1,
+    "instances": 1
+  },
+  {
+    "part": "PostCollar",
+    "stop_m": 81,
+    "min_quality": 1,
+    "triangles": 320,
+    "cells": 2,
+    "instances": 8
+  },
+  {
+    "part": "GlassRib",
+    "stop_m": 107,
+    "min_quality": 1,
+    "triangles": 416,
+    "cells": 1,
+    "instances": 7
+  },
+  {
+    "part": "Nursery",
+    "stop_m": 58,
+    "min_quality": 2,
+    "triangles": 1256,
+    "cells": 1,
+    "instances": 4
+  },
+  {
+    "part": "WearPlate",
+    "stop_m": 47,
+    "min_quality": 2,
+    "triangles": 84,
+    "cells": 44,
+    "instances": 780
+  },
+  {
+    "part": "DeckClasp",
+    "stop_m": 58,
+    "min_quality": 1,
+    "triangles": 96,
+    "cells": 45,
+    "instances": 228
+  },
+  {
+    "part": "Tray",
+    "stop_m": 67,
+    "min_quality": 1,
+    "triangles": 72,
+    "cells": 24,
+    "instances": 163
+  },
+  {
+    "part": "Dyeworks",
+    "stop_m": 107,
+    "min_quality": 1,
+    "triangles": 1272,
+    "cells": 1,
+    "instances": 1
+  }
+]

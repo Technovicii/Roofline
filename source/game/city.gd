@@ -54,6 +54,7 @@ var _sizes := {}
 var _low_spec := false
 var _foundry:=preload("res://game/city_foundry.gd").new()
 var _street := preload("res://game/city_life.gd").new()
+var _press := preload("res://game/v7_works/rivets.gd").new()
 var _economy_materials := {}
 var _economy_meshes := {}
 # Only the immutable city participates in swaps. Transient signs belong to
@@ -66,6 +67,7 @@ func set_low_spec(enabled:bool) -> void:
 	_low_spec = enabled
 	_street.set_active(not enabled)
 	_foundry.economical(enabled)
+	_press.set_low_spec(enabled)
 	for slot in _profile_slots:
 		_apply_profile(slot)
 	# The iGPU profile uses contact patches instead of shadow maps.
@@ -98,6 +100,7 @@ func _ready() -> void:
 func _set_weather(preset:int) -> void:
 	_street.set_wetness([.51,.19,.86][wrapi(preset,0,3)])
 	_foundry.wet([.51,.19,.86][wrapi(preset,0,3)])
+	_press.wetness([.51,.19,.86][wrapi(preset,0,3)])
 	_materials["foliage"].set_shader_parameter("wetness",[.51,.19,.86][wrapi(preset,0,3)])
 	for surface in ["asphalt_scan","concrete_scan","concrete","trim"]:
 		var mat:ShaderMaterial=_materials[surface]
@@ -143,6 +146,9 @@ func build() -> void:
 	_street.finish()
 	add_child(_street)
 	_street.set_active(not _low_spec)
+	_press.finish()
+	add_child(_press)
+	_press.set_low_spec(_low_spec)
 
 func roof_point(x:int, z:int) -> Vector3:
 	return _centers[Vector2i(x,z)]+Vector3.UP*.1
@@ -556,6 +562,7 @@ func _block(k:Vector2i) -> void:
 			var ht:=.30 if ix>=0 else _rand.randf_range(.27,.57)
 			var c1:Vector3=c-Vector3.RIGHT*sgx*len1*.5
 			var c2:Vector3=c-Vector3.BACK*sgz*len2*.5
+			_press.corner(c1,c2,ht,len1,len2,p+Vector3(sgx*(hx-.86),0.,sgz*(hz-.73)))
 			_part(c1+Vector3.UP*ht*.5,Vector3(len1,ht,.28),"rim","b",Basis.IDENTITY,true)
 			_part(c2+Vector3.UP*ht*.5,Vector3(.28,ht,len2),"rim","b",Basis.IDENTITY,true)
 			_part(c1+Vector3.UP*(ht+.025),Vector3(len1+.1,.05,.36),"rim")
@@ -692,6 +699,7 @@ func _facades(p:Vector3,sz:Vector2,style:int) -> void:
 		var offset:float=(sz.y if side%2==0 else sz.x)*.5
 		var rot:=Basis(Vector3.UP,side*PI*.5)
 		var face:=p+n*(offset+.03)
+		_press.panes(p+n*offset,rot,breadth,style)
 		_part(face+Vector3.DOWN*1.24+n*.03,Vector3(breadth+.14,.135,.19),"dark","b",rot)
 		if style%3==0:
 			for sg in [-1.,1.]:
@@ -709,6 +717,7 @@ func _hvac(p:Vector3,sz:float) -> void:
 	_contact(p,2.7*sz,2.3*sz)
 	var s:=Vector3(2.05,1.22,1.72)*sz
 	_foundry.place("Chiller",p+Vector3.UP*.12,Vector3.ONE*sz)
+	_press.stamp(&"Service",p+Vector3.UP*.12,Vector3.ONE*sz)
 	_art_hull(p+Vector3.UP*(s.y*.5+.12),s)
 
 func _art_hull(p:Vector3,size:Vector3,solid:=true,kind:=0) -> void:
@@ -726,18 +735,14 @@ func _ventcap(p:Vector3) -> void:
 	_post(p+Vector3.UP*.70,.91,.085,"tin")
 
 func _pipes(p:Vector3) -> void:
-	for j in range(2):
-		var dx:=j*.46
-		var a:=p+Vector3(dx,.56,-1.6)
-		var b:=p+Vector3(dx,.56,1.62)
-		_line(a,b,.14,.14,"tin",false)
-		_line(b,b-Vector3.UP*.56,.15,.15,"steel")
-		_line(a,a-Vector3.UP*.55,.15,.15,"steel")
+	# Swept bending radii replace the old square visual pipes on the same supports.
+	_press.stamp(&"Return",p)
 	for z in [-1.17,.06,1.17]:
 		_part(p+Vector3(.23,.24,z),Vector3(1.1,.46,.22),"soot","b",Basis.IDENTITY,true)
 
 func _shed(p:Vector3,style:int) -> void:
 	_street.utility(p)
+	_press.stamp(&"DripEdge",p)
 	_contact(p,4.4,4.25)
 	_foundry.place("Annex",p,Vector3.ONE,_tints["wall"+str(style)][1])
 	_art_hull(p+Vector3.UP*1.24,Vector3(3.5,2.48,3.35))
@@ -770,6 +775,7 @@ func _hurdle(p:Vector3,h:float,w:float) -> void:
 	_street.hurdle(p,h,w)
 	_contact(p,w+.85,1.22)
 	_foundry.place("Vault",p,Vector3(w,h,1.))
+	_press.stamp(&"VaultShoe",p,Vector3(w*.5,h,1.))
 	_art_hull(p+Vector3.UP*(h*.5),Vector3(w,h,.52))
 
 func _mast(p:Vector3,h:float) -> void:
@@ -1004,6 +1010,7 @@ func _bridge(a:Vector2i,b:Vector2i,mainline:bool,starter:bool) -> void:
 	_use_zone(a)
 	_body_at((ea+eb)*.5,"Link_%d_%d_%d" % [a.x+4,a.y+5,b.x-a.x])
 	_line(ea-Vector3.UP*.045,eb-Vector3.UP*.045,deck_width,.10,"vent",true)
+	_press.beam(ea,eb,deck_width)
 	for side in [-1,1]:
 		var aa:Vector3=ea+right*side*(deck_width*.5-.07)
 		var bb:Vector3=eb+right*side*(deck_width*.5-.07)
@@ -1048,6 +1055,7 @@ func _start_mark(p:Vector3) -> void:
 		_chevron(p+Vector3(0,.021,-4.6-j*1.13),Vector3.FORWARD,1.50)
 
 func _takeoff_lane(p:Vector3) -> void:
+	_press.stamp(&"StartApron",p)
 	# Short worn strips to frame the starting pad, leaving the sightline open.
 	for side in [-1.,1.]:
 		var q:=p+Vector3(side*1.44,.026,0)
@@ -1065,11 +1073,13 @@ func _takeoff_lane(p:Vector3) -> void:
 func _training_wall(p:Vector3) -> void:
 	_contact(p,1.38,12.31)
 	_foundry.place("BankWall",p)
+	_press.stamp(&"LoadWall",p)
 	_art_hull(p+Vector3.UP*2.3,Vector3(.5,4.6,11.50))
 
 func _underpass(p:Vector3) -> void:
 	_contact(p,3.29,1.25)
 	_foundry.place("SlideGate",p)
+	_press.stamp(&"TensionGate",p)
 	for s in [-1.,1.]:
 		_art_hull(p+Vector3(s*1.12,.73,0),Vector3(.21,1.46,.73))
 	_art_hull(p+Vector3.UP*1.35,Vector3(2.58,.50,.75))
@@ -1137,6 +1147,7 @@ func _tree(p:Vector3,h:float) -> void:
 		_part(target,Vector3(.46,.33,.51)*h,mat,"canopy",Basis(Vector3.UP,a)*Basis(Vector3.RIGHT,.07*j))
 
 func _greenhouse(p:Vector3) -> void:
+	_press.stamp(&"Orangery",p)
 	_street.greenhouse(p)
 	_contact(p,4.59,4.18)
 	_part(p+Vector3.UP*1.05,Vector3(3.8,2.1,3.47),"glass","b",Basis.IDENTITY,true)
@@ -1168,6 +1179,7 @@ func _solar_pair(p:Vector3) -> void:
 	for j in range(2):
 		var mid:=p+Vector3(0,.72,j*1.54-.77)
 		var tilt:=Basis(Vector3.RIGHT,.34)
+		_press.stamp(&"Silica",mid,Vector3.ONE,tilt)
 		_part(mid,Vector3(3.69,.115,1.52),"panel","b",tilt,true)
 		for i in range(7):
 			_part(mid+Vector3((i-3)*.61,.063,0),Vector3(.038,.04,1.52),"tin","b",tilt)
@@ -1213,6 +1225,7 @@ func _crane(p:Vector3,yaw:float) -> void:
 			if i%2==0: _line(u+Vector3.UP*h,v+Vector3.UP*(h+1.93),.14,.13,"ochre")
 			else: _line(v+Vector3.UP*h,u+Vector3.UP*(h+1.93),.14,.13,"ochre")
 	var cab:=p+Vector3.UP*19.7
+	_press.stamp(&"Cabin",p,Vector3.ONE,rot)
 	_part(cab,Vector3(4.67,.57,3.18),"dark","b",rot)
 	_part(cab+axis*1.62+Vector3.UP*1.11,Vector3(1.78,1.79,2.38),"glass","b",rot)
 	_part(cab+axis*1.62+Vector3.UP*2.03,Vector3(1.9,.12,2.5),"ochre","b",rot)
@@ -1279,6 +1292,7 @@ func _backdrop() -> void:
 				if h>=119.: kit="Lantern"
 				elif h>66.: kit="Spire" if posmod(ix*7+iz*31,3)!=0 else "Lantern"
 				_foundry.place(kit,top+Vector3.UP*.454,Vector3(sx/20.,1.,sz/20.))
+				_press.skyline(top,sx,sz,ix,iz)
 				if h>66.0:
 					for d in [-1.,1.]:
 						_part(Vector3(x+d*sx*.48,h*.64,z),Vector3(.63,h*.72,sz+.58),"marine","b",Basis.IDENTITY,false,false)
@@ -1382,6 +1396,7 @@ func _rail_span(a:Vector3,b:Vector3,w:float) -> void:
 	var across:=Vector3(-axis.z,0,axis.x).normalized()
 	var down:=axis.cross(across).normalized()
 	_line(a+down*.091,b+down*.091,w,.19,"vent",true)
+	_press.beam(a,b,w)
 	for side in [-1.,1.]:
 		var offset:Vector3=across*side*(w*.5-.07)
 		_line(a+offset-down*.019,b+offset-down*.019,.111,.029,"teal",false,false)

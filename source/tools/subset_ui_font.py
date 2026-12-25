@@ -5,7 +5,13 @@ from fontTools import subset
 from fontTools.ttLib import TTFont
 
 root = Path(__file__).resolve().parents[1]
+out=root/"assets/ui-font.otf"
 characters = {chr(n) for n in range(0x20, 0x7f)}
+# Retain every published code point (including punctuation in authored scene
+# labels and presets), not just the text visible in the current scripts.
+if out.is_file():
+    with TTFont(out, lazy=True) as old:
+        characters.update(map(chr, old.getBestCmap()))
 language_files=list((root / "game").rglob("*.gd"))
 screenplay=root/"docs/WINDCARVED-SCRIPT.md"
 if screenplay.is_file(): language_files.append(screenplay)
@@ -30,9 +36,8 @@ if "CFF " in f:
     cff.fontNames[0] = "RooflineInterface-Regular"
     cff.topDictIndex[0].FullName = "Roofline Interface Regular"
     cff.topDictIndex[0].FamilyName = "Roofline Interface"
-out=root/"assets/ui-font.otf"
 temporary=out.with_suffix(".temp-font")
 f.save(temporary)
-temporary.replace(out)
 missing = sorted(characters - set(map(chr, f.getBestCmap())))
 print("Subset glyphs:", len(f.getBestCmap()), "not in licensed source:", " ".join(missing))
+temporary.replace(out)

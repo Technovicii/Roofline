@@ -41,8 +41,8 @@ func _run() -> void:
 	root.add_child(host)
 	await _step(4)
 
-	_check(ProjectSettings.get_setting("application/config/version") == "6.0.0",
-		"Beta version in packaged project")
+	_check(ProjectSettings.get_setting("application/config/version") == "7.0.0-cinema",
+		"V7 Cinema version in packaged project")
 	_check(host.phase == "menu" and host.courses.size() == 4 and host.windmarks.points.size() == 20,
 		"main menu, four city races and twenty exploration finds")
 	var old_resources := [

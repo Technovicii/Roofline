@@ -1,0 +1,629 @@
+{
+  "asset_count": 65,
+  "asset_bytes": 154789569,
+  "glbs": 37,
+  "editable_blends": 14,
+  "assets": [
+    {
+      "path": "assets/beta3/runner/KITE07.glb",
+      "bytes": 990064,
+      "sha256": "735d2a26178dfb16edd8355ce722a879817ac38614b06d8254602be47f7ee3e8",
+      "meshes": 17,
+      "surfaces": 157,
+      "source_triangles": 17816,
+      "materials": 40,
+      "material_normals": 0,
+      "textured_pbr": 0,
+      "images": 0,
+      "nodes": 17
+    },
+    {
+      "path": "assets/beta3/runner/source/KITE07_Tideglass.blend",
+      "bytes": 354706,
+      "sha256": "a14aaf9a268157a7e1ba66ea6db9dd33307de491d21ded11764d91708a283b70"
+    },
+    {
+      "path": "assets/v6/people/aqi.glb",
+      "bytes": 1344456,
+      "sha256": "822261ad45b3f65e8b841abb46a8ad02415f0a44438a2c326512116368a2f928",
+      "meshes": 7,
+      "surfaces": 7,
+      "source_triangles": 47038,
+      "materials": 1,
+      "material_normals": 0,
+      "textured_pbr": 0,
+      "images": 0,
+      "nodes": 7
+    },
+    {
+      "path": "assets/v6/people/boss.glb",
+      "bytes": 856980,
+      "sha256": "4c6c7a39b5c700b966adf80dfdd92813491093c294f88457ccc3bfd0f3ada7a3",
+      "meshes": 6,
+      "surfaces": 6,
+      "source_triangles": 30876,
+      "materials": 1,
+      "material_normals": 0,
+      "textured_pbr": 0,
+      "images": 0,
+      "nodes": 6
+    },
+    {
+      "path": "assets/v6/people/father.glb",
+      "bytes": 1019192,
+      "sha256": "ad6253733c4e01dcdc653fd029e05d4bcef8f9ba56c2f669b2da0f4230be1c2a",
+      "meshes": 6,
+      "surfaces": 6,
+      "source_triangles": 35634,
+      "materials": 1,
+      "material_normals": 0,
+      "textured_pbr": 0,
+      "images": 0,
+      "nodes": 6
+    },
+    {
+      "path": "assets/v6/people/florist.glb",
+      "bytes": 1240856,
+      "sha256": "6ad3ed9817297bd7e6de56fb8a94d10fd916888840265068d38960c87056cd20",
+      "meshes": 6,
+      "surfaces": 6,
+      "source_triangles": 46458,
+      "materials": 1,
+      "material_normals": 0,
+      "textured_pbr": 0,
+      "images": 0,
+      "nodes": 6
+    },
+    {
+      "path": "assets/v6/people/gubo.glb",
+      "bytes": 1239636,
+      "sha256": "9f0eb1b3ebf42e5d0cbde9a0037200150992ac47a2530334b7642c29637f5eff",
+      "meshes": 6,
+      "surfaces": 6,
+      "source_triangles": 39898,
+      "materials": 1,
+      "material_normals": 0,
+      "textured_pbr": 0,
+      "images": 0,
+      "nodes": 6
+    },
+    {
+      "path": "assets/v6/people/linran.glb",
+      "bytes": 1352184,
+      "sha256": "748819e107f8de060b43efeb47e130132c9143b4a2e93503ee8c5e49aa3ea52a",
+      "meshes": 15,
+      "surfaces": 15,
+      "source_triangles": 45304,
+      "materials": 1,
+      "material_normals": 0,
+      "textured_pbr": 0,
+      "images": 0,
+      "nodes": 15
+    },
+    {
+      "path": "assets/v6/people/mother.glb",
+      "bytes": 986340,
+      "sha256": "0ab5d999d64712bd08676ec3b33ea9669caa807ea3eb99469f30daa0ffd36f6f",
+      "meshes": 5,
+      "surfaces": 5,
+      "source_triangles": 37322,
+      "materials": 1,
+      "material_normals": 0,
+      "textured_pbr": 0,
+      "images": 0,
+      "nodes": 5
+    },
+    {
+      "path": "assets/v6/people/shenheng.glb",
+      "bytes": 1172592,
+      "sha256": "cb8511ed3b517331649fa99674c7215b9b11cc15c3dafa76ca97b56b193d2ea9",
+      "meshes": 6,
+      "surfaces": 6,
+      "source_triangles": 39478,
+      "materials": 1,
+      "material_normals": 0,
+      "textured_pbr": 0,
+      "images": 0,
+      "nodes": 6
+    },
+    {
+      "path": "assets/v6/people/source/Yanhui_Ensemble.blend",
+      "bytes": 7705635,
+      "sha256": "961bac9cec0ffba55b9d16efcb54336836c9c4f7d3d11a95b198816f11c08e99"
+    },
+    {
+      "path": "assets/v6/people/worker.glb",
+      "bytes": 1181380,
+      "sha256": "94aec7e5db456d3b9094dc96c9e300fbc04979f54b47cfb845b8c7239fe6c13e",
+      "meshes": 6,
+      "surfaces": 6,
+      "source_triangles": 39434,
+      "materials": 1,
+      "material_normals": 0,
+      "textured_pbr": 0,
+      "images": 0,
+      "nodes": 6
+    },
+    {
+      "path": "assets/v6/people/xuyao.glb",
+      "bytes": 1558780,
+      "sha256": "836f1a86c6403d056cdf9f9a67b4e601bc12ccc1a868143326dea325d445da1a",
+      "meshes": 6,
+      "surfaces": 6,
+      "source_triangles": 49788,
+      "materials": 1,
+      "material_normals": 0,
+      "textured_pbr": 0,
+      "images": 0,
+      "nodes": 6
+    },
+    {
+      "path": "assets/v6/people/zhou.glb",
+      "bytes": 1213268,
+      "sha256": "af1067a42c09fb59af812c5e52cdd31f5b4adcc5067bda702edc50ecd42a1c58",
+      "meshes": 15,
+      "surfaces": 15,
+      "source_triangles": 40424,
+      "materials": 1,
+      "material_normals": 0,
+      "textured_pbr": 0,
+      "images": 0,
+      "nodes": 15
+    },
+    {
+      "path": "assets/v6/skins/ferry.glb",
+      "bytes": 4053920,
+      "sha256": "ecb4386203f874b527187709ecbf10d6e4c1d60547e183c53743264f481df6e9",
+      "meshes": 17,
+      "surfaces": 255,
+      "source_triangles": 93218,
+      "materials": 104,
+      "material_normals": 0,
+      "textured_pbr": 0,
+      "images": 0,
+      "nodes": 17
+    },
+    {
+      "path": "assets/v6/skins/foundry.glb",
+      "bytes": 3515888,
+      "sha256": "446da037f96c856f78175b9a1dcf38420cd76fb1f98b66d1996f3b180f306acd",
+      "meshes": 17,
+      "surfaces": 253,
+      "source_triangles": 78788,
+      "materials": 92,
+      "material_normals": 0,
+      "textured_pbr": 0,
+      "images": 0,
+      "nodes": 17
+    },
+    {
+      "path": "assets/v6/skins/school.glb",
+      "bytes": 2704964,
+      "sha256": "1a115371660d0c1cfc13ce367f6d25a925c31d38596bfb346823179c8330ee66",
+      "meshes": 17,
+      "surfaces": 134,
+      "source_triangles": 68072,
+      "materials": 70,
+      "material_normals": 0,
+      "textured_pbr": 0,
+      "images": 0,
+      "nodes": 17
+    },
+    {
+      "path": "assets/v6/skins/source/ferry.blend",
+      "bytes": 1780283,
+      "sha256": "69ff050b5bc187d4de1d961f751893307df41c96853f2d94d3c49e2afd578908"
+    },
+    {
+      "path": "assets/v6/skins/source/foundry.blend",
+      "bytes": 1510811,
+      "sha256": "ef343d44fa40c00b8ecf539456b87562df0bd272ab3b5667373ac30857b68605"
+    },
+    {
+      "path": "assets/v6/skins/source/school.blend",
+      "bytes": 1320903,
+      "sha256": "502412db7ef376fbed1b35b9abba10a4e8b8b1391eb1ad28ec1525c501d82902"
+    },
+    {
+      "path": "assets/v6/skins/source/summit.blend",
+      "bytes": 1635598,
+      "sha256": "ad74401224c0b7280770de4417d0c2ae62f157a0634a76dc333045983e91db27"
+    },
+    {
+      "path": "assets/v6/skins/summit.glb",
+      "bytes": 3690896,
+      "sha256": "1e062bccd518824615f37f2d1ff8636c8e1b96d048cd4117fbb4af18c1a936c1",
+      "meshes": 17,
+      "surfaces": 260,
+      "source_triangles": 87692,
+      "materials": 95,
+      "material_normals": 0,
+      "textured_pbr": 0,
+      "images": 0,
+      "nodes": 17
+    },
+    {
+      "path": "assets/v64/workers/Bao.glb",
+      "bytes": 1122764,
+      "sha256": "2d43a356c327a34641ee3deb9d13c71ce4e787df9e9a4a8410f5d222a330aa66",
+      "meshes": 6,
+      "surfaces": 6,
+      "source_triangles": 40302,
+      "materials": 1,
+      "material_normals": 0,
+      "textured_pbr": 0,
+      "images": 0,
+      "nodes": 6
+    },
+    {
+      "path": "assets/v64/workers/Deng.glb",
+      "bytes": 1147660,
+      "sha256": "5c11246a09d3b29665ca2c97444831cdf14c822162f0cc2700f6bf84f73d13a3",
+      "meshes": 5,
+      "surfaces": 5,
+      "source_triangles": 43418,
+      "materials": 1,
+      "material_normals": 0,
+      "textured_pbr": 0,
+      "images": 0,
+      "nodes": 5
+    },
+    {
+      "path": "assets/v64/workers/Fang.glb",
+      "bytes": 1530788,
+      "sha256": "dddf6a0c11fa7c085d372cbf179aa710565638a3f35dd4438a7d2621d9cab798",
+      "meshes": 6,
+      "surfaces": 6,
+      "source_triangles": 49316,
+      "materials": 1,
+      "material_normals": 0,
+      "textured_pbr": 0,
+      "images": 0,
+      "nodes": 6
+    },
+    {
+      "path": "assets/v64/workers/Guo.glb",
+      "bytes": 1215932,
+      "sha256": "e3baf7bd594c9fc672f700662fa99032ba1cf70672c483a07c42b92721de7027",
+      "meshes": 6,
+      "surfaces": 6,
+      "source_triangles": 41334,
+      "materials": 1,
+      "material_normals": 0,
+      "textured_pbr": 0,
+      "images": 0,
+      "nodes": 6
+    },
+    {
+      "path": "assets/v64/workers/He.glb",
+      "bytes": 1073268,
+      "sha256": "719b7e7e9a3ae22a26b5970e53231f10016d342edd88197984bff995abaabe5d",
+      "meshes": 6,
+      "surfaces": 6,
+      "source_triangles": 40182,
+      "materials": 1,
+      "material_normals": 0,
+      "textured_pbr": 0,
+      "images": 0,
+      "nodes": 6
+    },
+    {
+      "path": "assets/v64/workers/Jiang.glb",
+      "bytes": 1333224,
+      "sha256": "88d485a4d7ec8c6c1947722062e0fe46ed612325501b167d7b7bf7918ade0564",
+      "meshes": 6,
+      "surfaces": 6,
+      "source_triangles": 45616,
+      "materials": 1,
+      "material_normals": 0,
+      "textured_pbr": 0,
+      "images": 0,
+      "nodes": 6
+    },
+    {
+      "path": "assets/v64/workers/Lu.glb",
+      "bytes": 1637944,
+      "sha256": "f8fcace9f78324dbdf61d6002dde84be1435814f7f52554f2792d3e6eff7cc03",
+      "meshes": 6,
+      "surfaces": 6,
+      "source_triangles": 54044,
+      "materials": 1,
+      "material_normals": 0,
+      "textured_pbr": 0,
+      "images": 0,
+      "nodes": 6
+    },
+    {
+      "path": "assets/v64/workers/Man.glb",
+      "bytes": 1454948,
+      "sha256": "7c89b7047547c07a43001c986c60902546de44a2bc024f6e52116e364ba22d99",
+      "meshes": 15,
+      "surfaces": 15,
+      "source_triangles": 48636,
+      "materials": 1,
+      "material_normals": 0,
+      "textured_pbr": 0,
+      "images": 0,
+      "nodes": 15
+    },
+    {
+      "path": "assets/v64/workers/Meng.glb",
+      "bytes": 1033084,
+      "sha256": "b82db4b392fd9cac19ca3e9e863c6f0c969dbf6f5e0b695e5b4aa90a196aba7b",
+      "meshes": 6,
+      "surfaces": 6,
+      "source_triangles": 36530,
+      "materials": 1,
+      "material_normals": 0,
+      "textured_pbr": 0,
+      "images": 0,
+      "nodes": 6
+    },
+    {
+      "path": "assets/v64/workers/Qin.glb",
+      "bytes": 964772,
+      "sha256": "018594113f08332c98dde9b4274d6c8857576100551da95e4920d4d3efa4a95c",
+      "meshes": 6,
+      "surfaces": 6,
+      "source_triangles": 34836,
+      "materials": 1,
+      "material_normals": 0,
+      "textured_pbr": 0,
+      "images": 0,
+      "nodes": 6
+    },
+    {
+      "path": "assets/v64/workers/Qing.glb",
+      "bytes": 1417176,
+      "sha256": "5c43305ad7eb2193a1724ee36144d250aa9921265e9fd2f9fe6b86ea7c33966c",
+      "meshes": 15,
+      "surfaces": 15,
+      "source_triangles": 47164,
+      "materials": 1,
+      "material_normals": 0,
+      "textured_pbr": 0,
+      "images": 0,
+      "nodes": 15
+    },
+    {
+      "path": "assets/v64/workers/Ruan.glb",
+      "bytes": 1169492,
+      "sha256": "ebc9309a9b88ad022a3b4676b83eccdc7f4b62a8714d8f132dd93c432e056316",
+      "meshes": 6,
+      "surfaces": 6,
+      "source_triangles": 43754,
+      "materials": 1,
+      "material_normals": 0,
+      "textured_pbr": 0,
+      "images": 0,
+      "nodes": 6
+    },
+    {
+      "path": "assets/v64/workers/Su.glb",
+      "bytes": 1319108,
+      "sha256": "0464c8fe95a946bd2337c7a81f0aae8cd3e2bb898e4aca5d26c7de94f84ba795",
+      "meshes": 15,
+      "surfaces": 15,
+      "source_triangles": 44388,
+      "materials": 1,
+      "material_normals": 0,
+      "textured_pbr": 0,
+      "images": 0,
+      "nodes": 15
+    },
+    {
+      "path": "assets/v64/workers/Tao.glb",
+      "bytes": 1073296,
+      "sha256": "e4b69e5bea7a64053d1aedd24a3a44c53a26a98508ce2b69775d23d16cc3e73a",
+      "meshes": 6,
+      "surfaces": 6,
+      "source_triangles": 37552,
+      "materials": 1,
+      "material_normals": 0,
+      "textured_pbr": 0,
+      "images": 0,
+      "nodes": 6
+    },
+    {
+      "path": "assets/v64/workers/Xie.glb",
+      "bytes": 1208512,
+      "sha256": "ef19150ee69d79f6d69a72dc696112b8483c292b3001efefe52d4cea56aacae5",
+      "meshes": 6,
+      "surfaces": 6,
+      "source_triangles": 42706,
+      "materials": 1,
+      "material_normals": 0,
+      "textured_pbr": 0,
+      "images": 0,
+      "nodes": 6
+    },
+    {
+      "path": "assets/v64/workers/Yi.glb",
+      "bytes": 1270892,
+      "sha256": "680e7f83b78558e11178d010a3a9b6ae6b804f107795c60b8c4b35fce75e19af",
+      "meshes": 6,
+      "surfaces": 6,
+      "source_triangles": 41076,
+      "materials": 1,
+      "material_normals": 0,
+      "textured_pbr": 0,
+      "images": 0,
+      "nodes": 6
+    },
+    {
+      "path": "assets/v64/workers/source/Yanhui-FourHands.blend",
+      "bytes": 2837262,
+      "sha256": "987d2d77629b6fb284dfb21bc845ea614ee488dfd4db0d21cbebe25ec6a1645f"
+    },
+    {
+      "path": "assets/v64/workers/source/Yanhui-SecondShift.blend",
+      "bytes": 3671548,
+      "sha256": "fe3d06e7e76f67ab7dffa627abfb07a63e7b37ad70c1aa45763dbfcd1eac2abd"
+    },
+    {
+      "path": "assets/v64/workers/source/Yanhui-Workers.blend",
+      "bytes": 5490732,
+      "sha256": "08a17552cdb3a005fa2390017a39cba8d57ec34a7ea549ed97b6cc4f9f748862"
+    },
+    {
+      "path": "assets/v7/garments/swallow_weave.png",
+      "bytes": 7296092,
+      "sha256": "e6911552b674d0275b9564eb63df563a9501a2ddeb38d486d3fb4ac3524ced1a"
+    },
+    {
+      "path": "assets/v7/harbor/HarbourCoats_Base.png",
+      "bytes": 1254936,
+      "sha256": "be3a7dde02549a66264ca4194f22407bce02916ba69dc3204f7b3ae77fd7e805"
+    },
+    {
+      "path": "assets/v7/harbor/HarbourCoats_Normal.png",
+      "bytes": 642423,
+      "sha256": "64e8ea325b5a0a7ca07bfe5881dbbd50a53e4af205fdc36fcfe7bc3b52ebb155"
+    },
+    {
+      "path": "assets/v7/harbor/HarbourCoats_ORM.png",
+      "bytes": 588325,
+      "sha256": "112eb21da5d918e1d5e855f3409f6ccb106de974134663eaf97cf32817c137ec"
+    },
+    {
+      "path": "assets/v7/harbor/Quayside.glb",
+      "bytes": 24811132,
+      "sha256": "3f62ed5e3d98699e4902570bc8ba380598f6174264d95ca62c3c5e5d47f00824",
+      "meshes": 288,
+      "surfaces": 288,
+      "source_triangles": 209760,
+      "materials": 1,
+      "material_normals": 0,
+      "textured_pbr": 0,
+      "images": 0,
+      "nodes": 288
+    },
+    {
+      "path": "assets/v7/harbor/TideSlab.png",
+      "bytes": 2420972,
+      "sha256": "985a74e7f133b69b085c8a9bc5f1325a4dc902d33d6cac6441bfbd6e61970e52"
+    },
+    {
+      "path": "assets/v7/harbor/source/Quayside.blend",
+      "bytes": 4791096,
+      "sha256": "55dfc49c2320473054febe569b1c6174cb26b82d33ac5cd0b71af12fbdaaaf66"
+    },
+    {
+      "path": "assets/v7/market/bellwork.glb",
+      "bytes": 5815316,
+      "sha256": "4b3e49d55b31231e2db6f69455033d656a6fa40bce4ee845a4ef956c5da1de5a",
+      "meshes": 45,
+      "surfaces": 45,
+      "source_triangles": 50655,
+      "materials": 0,
+      "material_normals": 0,
+      "textured_pbr": 0,
+      "images": 0,
+      "nodes": 45
+    },
+    {
+      "path": "assets/v7/market/court.png",
+      "bytes": 822763,
+      "sha256": "232861a232f4b57d2aa4c9f58c8f8e05594a632ca84edece35fc3aa74a4f18b4"
+    },
+    {
+      "path": "assets/v7/market/glaze.png",
+      "bytes": 1482426,
+      "sha256": "1340c25dcb74386ebdb967f8aa500b99ac7452247fd1234e50822d1b13356a00"
+    },
+    {
+      "path": "assets/v7/market/glaze_orm.png",
+      "bytes": 932760,
+      "sha256": "ea8bbe884d2a7758d2b156c95cf148304b2c58cf87239bafc60ba3e2a9ce9a88"
+    },
+    {
+      "path": "assets/v7/market/glaze_relief.png",
+      "bytes": 1237495,
+      "sha256": "8acd7395529e4c70d571bcb9b34ced1b7d7357ac21d9e34cdfdb4502789da523"
+    },
+    {
+      "path": "assets/v7/market/source/bellwork.blend",
+      "bytes": 1299692,
+      "sha256": "4763a265b60aabb7b5ecabc91efb9f0bdb9a60d778ea0fc0dd94f2de59bb45ca"
+    },
+    {
+      "path": "assets/v7/station/NorthWorks.glb",
+      "bytes": 17006320,
+      "sha256": "f5ee11aa5495a249e207150cbb613a9d279d2635fd626f808c129b2e544c4c7a",
+      "meshes": 124,
+      "surfaces": 124,
+      "source_triangles": 197836,
+      "materials": 0,
+      "material_normals": 0,
+      "textured_pbr": 0,
+      "images": 0,
+      "nodes": 381
+    },
+    {
+      "path": "assets/v7/station/NorthWorks_Afterglow.png",
+      "bytes": 243577,
+      "sha256": "4b5acaba4c029c7ffb072ac087eca04026cb827af7443a788184765cf767c57b"
+    },
+    {
+      "path": "assets/v7/station/NorthWorks_NormalGL.png",
+      "bytes": 1030468,
+      "sha256": "8a6f926447cdf55af2a69f99e635703df8a41b073c3aec06b8ab9af6a64abe44"
+    },
+    {
+      "path": "assets/v7/station/NorthWorks_ORM.png",
+      "bytes": 430297,
+      "sha256": "401f6c0fab5138056a340315c70e81f5b41cf9a9277d42fb66b767f1dcc31831"
+    },
+    {
+      "path": "assets/v7/station/NorthWorks_Pigment.png",
+      "bytes": 1309336,
+      "sha256": "3cd0029365b5a946b7e07db2ebcb31cf7579ac19333b6b73170755ba322a0fcf"
+    },
+    {
+      "path": "assets/v7/station/source/NorthWorks.blend",
+      "bytes": 1507459,
+      "sha256": "29660b76b8f2e7c27deb85cd6f9e230a88a3a9c4037c17d6cbe2f013f9c70eac"
+    },
+    {
+      "path": "assets/v7/wardens/gannet.glb",
+      "bytes": 480392,
+      "sha256": "1fae7a237bb209cadd2591c6302c6ab2107cd126fbd6ff9223037c15d14a8b17",
+      "meshes": 4,
+      "surfaces": 4,
+      "source_triangles": 14160,
+      "materials": 1,
+      "material_normals": 0,
+      "textured_pbr": 0,
+      "images": 0,
+      "nodes": 4
+    },
+    {
+      "path": "assets/v7/wardens/source/Gannet_07.blend",
+      "bytes": 326071,
+      "sha256": "f47040a11fe0cd21aac49bf4bba65f03efe216d33d83a425abd59a41827c4344"
+    },
+    {
+      "path": "assets/v7/works/Brazen.glb",
+      "bytes": 3072788,
+      "sha256": "e4e757856c9063ae8f7b9c589f31cf752e2a98c0fc00aecff59b6c93375049df",
+      "meshes": 27,
+      "surfaces": 27,
+      "source_triangles": 32377,
+      "materials": 1,
+      "material_normals": 0,
+      "textured_pbr": 0,
+      "images": 0,
+      "nodes": 27
+    },
+    {
+      "path": "assets/v7/works/Verdigris.png",
+      "bytes": 506298,
+      "sha256": "2cef3dec7ef915af9fb1a7f5df8ae7bce6b80c99bb435182998a188a4b5adb35"
+    },
+    {
+      "path": "assets/v7/works/source/Brazen.blend",
+      "bytes": 1079401,
+      "sha256": "dcc9bf6daf3b3700d2881a631e9fb8fd13c67c2316757e915f38561c1716741e"
+    }
+  ]
+}

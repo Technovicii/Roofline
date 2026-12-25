@@ -1,7 +1,7 @@
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx;
 
-// V6 / Lin Du. Blender panel tags are packed in UV2.y on load.
+// V7 / Lin Du. Blender panel tags are packed in UV2.y on load.
 // This is an opaque single-pass garment: labels, patterned reinforcements,
 // lenses and the webbing do not draw a second surface or a transparent quad.
 uniform sampler2D threads : repeat_enable, filter_linear_mipmap;
@@ -12,10 +12,35 @@ uniform vec2 details = vec2(0.0); // game clock / compress the tail in a roll
 varying vec3 local;
 varying flat int panel;
 
+// Uploaded once per pose, NOT global time. Identity defaults are safe for
+// garment previews in editor and for the first frame of a wardrobe change.
+uniform vec4 knee_l = vec4(0.,0.,0.,1.);
+uniform vec4 knee_r = vec4(0.,0.,0.,1.);
+uniform vec4 elbow_l = vec4(0.,0.,0.,1.);
+uniform vec4 elbow_r = vec4(0.,0.,0.,1.);
+vec3 curve_turn(vec4 r, vec3 point) {
+	return point + 2.0 * cross(r.xyz, cross(r.xyz, point) + r.w * point);
+}
+
 void vertex() {
 	panel = int(UV2.y + 0.5);
 	local = VERTEX;
-	if (panel == 4 || panel == 5) {
+	if (panel >= 41 && panel <= 44) {
+		// Arc skinning keeps the extensor cover round instead of linearly
+		// collapsing the knee into the thigh in a roll. Preserve local UVs.
+		bool knee = panel < 43;
+		vec4 q = panel == 41 ? knee_l : (panel == 42 ? knee_r : (panel == 43 ? elbow_l : elbow_r));
+		q *= q.w < 0. ? -1. : 1.;
+		vec3 origin = knee ? vec3(0.,-.443,0.) : vec3(0.,-.282,.003);
+		float radial = abs(local.x) / (knee ? .079 : .071);
+		float dist = (knee ? .09 : .066)*(1.-.35*radial*radial);
+		float u = 1. - smoothstep(-dist, dist, local.y-origin.y);
+		vec4 curl = normalize(mix(vec4(0.,0.,0.,1.), q, u));
+		VERTEX = origin + curve_turn(curl, VERTEX-origin);
+		NORMAL = curve_turn(curl,NORMAL);
+		TANGENT = curve_turn(curl,TANGENT);
+		BINORMAL = curve_turn(curl,BINORMAL);
+	} else if (panel == 4 || panel == 5) {
 		// Bend about the base of each finger, then close the distal joint.
 		// The wrist patch / knuckle guards stay fixed. Handedness is mirrored.
 		float side = panel == 4 ? -1.0 : 1.0;
@@ -44,7 +69,7 @@ void vertex() {
 		float time = mod(details.x,8.0);
 		float blink = min(min(abs(time-2.31),abs(time-6.42)),abs(time-6.75)+0.038);
 		float weight = 1.0 - smoothstep(0.016,0.095,blink);
-		float lid = (youth ? .1131 : .1181) + .109*(abs(local.x)-.015);
+		float lid = (youth ? .1148 : .1205) + .109*(abs(local.x)-.030);
 		VERTEX.y = mix(local.y,lid,weight*(panel==37 ? .83 : .99));
 		if(panel!=37) VERTEX.z += weight*.009;
 	} else if (panel == 32) {
@@ -77,8 +102,23 @@ void vertex() {
 void fragment() {
 	vec3 c = COLOR.rgb;
 	if (!OUTPUT_IS_SRGB) { c = pow(max(c, vec3(0.0)), vec3(2.2)); }
-	float fabric = float(panel == 1 || panel == 2 || panel == 3 || panel == 6 || panel == 10 || panel == 11 || (panel >= 12 && panel <= 29) || panel == 34 || panel == 35 || panel == 39);
-	vec3 yarn = texture(threads, UV * vec2(9.0, 6.0)).rgb;
+	float fabric = float(panel == 1 || panel == 2 || panel == 3 || panel == 6 || panel == 10 || panel == 11 || (panel >= 12 && panel <= 29) || panel == 34 || panel == 35 || panel == 39 || (panel >= 41 && panel <= 44));
+	// V7. Weave follows cut space in metres. Do not reuse one repeat on a
+	// buckle and an entire trouser. Shoulders retain their bias reinforcement.
+	vec2 swatch = (local.xy + local.zz * vec2(.49,-.73)) * 2.54;
+	vec3 grain_sample = texture(threads, swatch).rgb;
+	vec3 yarn = vec3(grain_sample.rg,1.);
+	// Picked pairs of twill extending into the storm yoke. The broader
+	// thread pitch survives a portrait without speckling in a long shot.
+	float textile = float(panel == 1 || panel == 22 || panel == 27 || panel == 28 || panel == 34 || panel == 35 || panel >= 41);
+	vec2 rib_uv = (local.xy + local.zz*vec2(.39,-.54))*vec2(179.,214.);
+	rib_uv.x += 0.36*local.y*52. + 0.041*sin(local.y*89.);
+	float rib_fade=1.-smoothstep(.33,1.36,length(fwidth(rib_uv)));
+	float diagonal = .47*sin(6.283185*rib_uv.x)+.45*cos(6.283185*(rib_uv.y+rib_uv.x*.47));
+	float picked = textile*rib_fade*diagonal;
+	c *= 1.0+.157*picked;
+	yarn.g += .22*picked;
+	float wear = grain_sample.b - .5;
 	float rim = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
 	float sheen = 0.0;
 	vec3 glint = vec3(0.0);
@@ -161,7 +201,15 @@ void fragment() {
 		float grid = smoothstep(0.38,0.49,max(abs(fract(cell.x)-0.5),abs(fract(cell.y)-0.5)));
 		float mottling = cos(7.1*cell.y+3.7*sin(cell.x*1.58))*sin(4.1*cell.x);
 		c *= 1.0 + sharp * (panel == 26 ? 0.11*mottling : 0.09*grid);
-		roughness -= (panel == 26 ? 0.19*rim : 0.055*grid*sharp);
+		roughness -= (panel == 26 ? .13 + .095*rim : 0.055*grid*sharp);
+		float seam_wash = smoothstep(-.12,.201,wear);
+		if (panel == 26) {
+			c *= .943 + .145*seam_wash;
+			c += vec3(.04,.023,.013)*seam_wash;
+		} else if (panel == 27) {
+			c += vec3(.016,.043,.049)*seam_wash;
+			roughness += .08*(1.-seam_wash);
+		}
 	} else if (panel == 28 || panel == 34) {
 		float rib = UV.x*128.0+2.6*sin(UV.y*6.28);
 		float sharp = 1.0-smoothstep(0.1,0.9,fwidth(rib));
@@ -182,16 +230,41 @@ void fragment() {
 		c *= 1.0 + blush * vec3(.013,-.121,-.112);
 		c *= 1.0 - socket * vec3(.08,.17,.19);
 		c *= 1.0 - .07 * front * (1.-smoothstep(.041,.072,local.y));
-		roughness = .76;
+		float damp = exp(-dot(tip,tip)) + .31*socket;
+		roughness = .688 + wear * .36 - .129*damp;
+		float temple = smoothstep(.046,.071,abs(local.x));
+		c *= vec3(.959,.936,.930) * (1.0 + .205*wear);
+		c *= 1.-temple*.057;
+		c *= 1.-.07*front*(1.-smoothstep(.041,.071,local.y));
+		float stubble = front * (1.-smoothstep(.055,.089,local.y));
+		if(!youth) c *= 1.0-stubble*vec3(.073,.05,.037);
 		glint = c * vec3(0.075,0.056,0.043) + rim*vec3(0.051,0.020,0.016);
 	} else if (panel == 31) {
 		sheen = 0.28 + 0.08*sin(details.x*3.14159);
 	} else if (panel == 32) {
 		float strand = UV.y*1.6+UV.x*35.0;
 		c *= 0.96 + 0.19*cos(strand*6.283)*(1.0-smoothstep(0.11,0.92,fwidth(strand)));
-		glint = vec3(0.056,0.044,0.038) * rim;
-		roughness = max(roughness,.69);
+		// The low blue fill under a viaduct was losing every dark lock
+		// to the filmic toe. A broad skylight lobe follows the V axis
+		// of each modelled sweep. No scrolling texture or hard rim.
+		vec3 up = VIEW_MATRIX[1].xyz;
+		float sky = smoothstep(-.81,.73,dot(reflect(-VIEW,NORMAL),up));
+		float lengthwise = abs(dot(BINORMAL, .58*VIEW + .42*up));
+		float silk = 1. - smoothstep(.035,.55,lengthwise);
+		// Same dye also appears in the brows. Stop before the brow,
+		// let the nape fall into shadow, keep the warmer tip tint.
+		float crown = smoothstep(.035,.174,local.y);
+		float hair = max(smoothstep(-.071,-.043,local.z),smoothstep(.16,.194,local.y));
+		vec3 bounce = COLOR.rgb*(.215 + .35*crown);
+		vec3 lift = vec3(.089,.094,.108)*sky*(.34 + .66*silk);
+		vec3 fibre = (bounce + lift)*hair*(.39 + .61*crown);
+		glint = vec3(.056,.044,.038)*rim + (OUTPUT_IS_SRGB ? fibre : fibre*fibre);
+		roughness = clamp(roughness - .108*silk*sky, .48,.76);
 		c *= .86+.15*smoothstep(.086,.257,local.y);
+	} else if (panel == 36) {
+		float glass = smoothstep(.12,.86,dot(reflect(-VIEW,NORMAL), VIEW_MATRIX[1].xyz));
+		glint += (.026+.042*glass)*vec3(.58,.71,.93);
+		roughness = min(roughness,.30);
 	} else if (panel == 38) {
 		sheen = .22;
 	} else if (panel == 39) {
@@ -200,7 +273,7 @@ void fragment() {
 		c *= .98+.11*thread;
 		sheen = .058;
 	} else if (panel == 33) {
-		vec3 sky = vec3(0.22,0.32,0.41)*smoothstep(0.28,0.84,reflect(-VIEW,NORMAL).y);
+		vec3 sky = vec3(0.24,0.33,0.43)*smoothstep(0.12,0.84,dot(reflect(-VIEW,NORMAL),VIEW_MATRIX[1].xyz));
 		glint = sky*c*0.57+rim*vec3(0.055,0.065,0.067);
 	}
 	// Crease modulation is filtered against the actual image footprint:
@@ -225,11 +298,11 @@ void fragment() {
 	c *= 1.0+weave_view*flex*(0.085*slope-0.19*pleat*pleat*pleat*pleat);
 	yarn.g += weave_view*flex*0.27*cos(knot);
 	// Directional nap on coated thread; keep dark fabrics legible in shade.
-	c *= 1.0 + (yarn.r + yarn.g - 1.0) * fabric * 0.18;
-	SPECULAR = panel == 30 ? .22 : (panel == 32 ? .13 : .47);
+	c *= 1.0 + ((yarn.r + yarn.g - 1.0)*.20 + wear*.68)*fabric;
+	SPECULAR = panel == 30 ? .28 : (panel == 32 ? .18 : .47);
 	ALBEDO = c;
 	EMISSION = glint + c * sheen + fabric * rim * vec3(0.057, 0.082, 0.092);
-	ROUGHNESS = roughness;
+	ROUGHNESS = clamp(roughness - .56 * wear * fabric + .086*picked, .19, .94);
 	METALLIC = UV2.x;
-	NORMAL_MAP = mix(vec3(0.5,0.5,1.0), yarn, 0.30 * fabric);
+	NORMAL_MAP = mix(vec3(0.5,0.5,1.0), yarn, panel == 30 ? .126 : (panel == 26 ? .32 : .58 * fabric));
 }

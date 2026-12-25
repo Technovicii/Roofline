@@ -1,12 +1,19 @@
 extends Node
 ## Layered original ambience and material-feeling parkour Foley.
 
+const PlaceEars := preload("res://game/openstory/place_ears.gd")
 const ESCAPE_PULSE = preload("res://assets/audio/escape_pulse.wav")
 const WIND = preload("res://assets/audio/city_air.wav")
 const STEP = [
 	preload("res://assets/audio/shoe_1.wav"),
 	preload("res://assets/audio/shoe_2.wav"),
 	preload("res://assets/audio/shoe_3.wav")
+]
+const STORY_STEP := [
+	[preload("res://assets/v61/foley/tile_1.wav"), preload("res://assets/v61/foley/tile_2.wav"), preload("res://assets/v61/foley/tile_3.wav")],
+	[preload("res://assets/v61/foley/metal_1.wav"), preload("res://assets/v61/foley/metal_2.wav"), preload("res://assets/v61/foley/metal_3.wav")],
+	[preload("res://assets/v61/foley/salt_1.wav"), preload("res://assets/v61/foley/salt_2.wav"), preload("res://assets/v61/foley/salt_3.wav")],
+	[preload("res://assets/v61/foley/timber_1.wav"), preload("res://assets/v61/foley/timber_2.wav"), preload("res://assets/v61/foley/timber_3.wav")]
 ]
 const SOUNDS := {
 	"roll": preload("res://assets/audio/roll.wav"),
@@ -23,6 +30,14 @@ const SOUNDS := {
 	"escape_pickup": preload("res://assets/audio/escape_pickup.wav"),
 	"escape_threat": preload("res://assets/audio/escape_threat.wav"),
 	"escape_caught": preload("res://assets/audio/escape_caught.wav")
+}
+# Keep frequently repeated glide cues warm; swapping the foot and wing voices
+# must not trigger a resource lookup/first load inside a movement callback.
+const GLIDE_CUES := {
+	"开翼": [preload("res://assets/v64/flight/sail.wav"), -13.0, false],
+	"借风": [preload("res://assets/v64/flight/lift.wav"), -15.0, true],
+	"展翼减速": [preload("res://assets/v64/flight/flare.wav"), -16.0, false],
+	"风满": [preload("res://assets/v64/flight/crown.wav"), -17.0, true]
 }
 const THEMES := [
 	preload("res://assets/audio/campaign/chapter_1.ogg"),
@@ -53,6 +68,17 @@ var _real_audio := false
 var _ground_ticks := 5
 var _jump_guard := 0.0
 var _step_index := 0
+var _story_surface := -1
+var _story_feet: CharacterBody3D
+const AIR_PATHS := ["market","harbor","station"]
+var _district_air := -1
+var _response: AudioStreamPlayer3D
+var _place: AudioStreamPlayer3D
+var _air_slot := 0
+var _air: Array[AudioStreamPlayer] = []
+var _roofed := false
+var _shelter_mix := 0.
+var _cover_timer := 0.
 
 func _ready() -> void:
 	_real_audio = DisplayServer.get_name() != "headless"
@@ -79,6 +105,69 @@ func _ready() -> void:
 	wind.volume_db = -26.0
 	if _real_audio:
 		wind.play()
+		_response=AudioStreamPlayer3D.new()
+		_response.name="DistrictInstrument"
+		_response.max_distance=15.
+		_response.unit_size=2.8
+		_response.volume_db=-13.5
+		_response.bus=&"Master"
+		add_child(_response)
+		_place = PlaceEars.new()
+		add_child(_place)
+		for i in 2:
+			var speaker:=AudioStreamPlayer.new()
+			speaker.name="DistrictAmbience%d"%i
+			speaker.volume_db=-65.
+			add_child(speaker)
+			_air.append(speaker)
+
+func set_story_district(district: int) -> void:
+	var wanted:=clampi(district,-1,2)
+	if wanted==_district_air: return
+	if is_instance_valid(_response): _response.stop()
+	if is_instance_valid(_place): _place.select_town(wanted)
+	_district_air=wanted
+	_roofed=false
+	_shelter_mix=0.
+	_cover_timer=0.
+	if not _real_audio or wanted<0 or _air.size()!=2: return
+	var path: String="res://assets/v64/ambience/%s.ogg"%AIR_PATHS[wanted]
+	if not ResourceLoader.exists(path): return
+	var stream:=load(path) as AudioStreamOggVorbis
+	if not stream: return
+	_air_slot=1-_air_slot
+	var speaker:=_air[_air_slot]
+	speaker.stop()
+	stream=stream.duplicate() as AudioStreamOggVorbis
+	stream.loop=true
+	speaker.stream=stream
+	speaker.volume_db=-65.
+	speaker.play(2.)
+
+func play_district_response(district: int, source: Vector3) -> void:
+	if district!=_district_air or not source.is_finite() or not is_instance_valid(_response) or district<0 or district>=AIR_PATHS.size(): return
+	var resource: AudioStream=load("res://assets/v64/response/%s.wav"%AIR_PATHS[district])
+	if not resource: return
+	_response.stream=resource
+	_response.global_position=source
+	_response.play()
+
+func _sample_roof(dt: float) -> void:
+	if _district_air<0 or not _playing: return
+	_cover_timer-=dt
+	if _cover_timer>0.: return
+	_cover_timer=.2
+	var body:=get_parent().get("player") as CharacterBody3D
+	if not is_instance_valid(body) or not body.is_inside_tree(): return
+	if is_instance_valid(_place): _place.listen(body,body.global_position+Vector3.UP*1.5)
+	var space:=body.get_world_3d().direct_space_state
+	var ray:=PhysicsRayQueryParameters3D.create(Vector3.ZERO,Vector3.UP,1)
+	var count:=0
+	for off: Vector3 in [Vector3.ZERO,Vector3(.5,0.,.16),Vector3(-.5,0.,-.16)]:
+		ray.from=body.global_position+Vector3.UP*1.2+off
+		ray.to=ray.from+Vector3.UP*8.
+		if not space.intersect_ray(ray).is_empty(): count+=1
+	_roofed=count>=2
 
 func set_playing(value: bool) -> void:
 	_playing = value
@@ -98,29 +187,53 @@ func set_escape_pressure(value: float) -> void:
 	elif _pressure < 0.0 and _pursuit.playing:
 		_pursuit.stop()
 
+func set_story_surface(district: int, height:=0.0, walker: CharacterBody3D = null) -> void:
+	_story_feet = walker
+	if district<0:
+		_story_surface=-1
+		return
+	_story_surface=1 if height>1.85 and district not in [2,3] else [0,1,2,3,1,1,3][clampi(district,0,6)]
+
+func _surface_at_step() -> int:
+	if _story_surface<0 or not is_instance_valid(_story_feet) or not _story_feet.is_inside_tree(): return _story_surface
+	# Exactly one downward probe only when an audible step is about to play.
+	# The per-shape override is on the owner node, never a pooled BoxShape.
+	var point := _story_feet.global_position
+	var cast := PhysicsRayQueryParameters3D.create(point+Vector3.UP*.19,point-Vector3.UP*.28,1,[_story_feet.get_rid()])
+	var hit := _story_feet.get_world_3d().direct_space_state.intersect_ray(cast)
+	if hit.is_empty() or (hit.normal as Vector3).y<.55: return _story_surface
+	var body := hit.collider as CollisionObject3D
+	if not is_instance_valid(body): return _story_surface
+	var selected = body.get_meta(&"v64_footstep",-1)
+	var owner := body.shape_owner_get_owner(body.shape_find_owner(int(hit.shape)))
+	if is_instance_valid(owner): selected = owner.get_meta(&"v64_footstep",selected)
+	return int(selected) if typeof(selected)==TYPE_INT and selected>=0 and selected<STORY_STEP.size() else _story_surface
+
 func update_motion(speed: float, grounded: bool, state: String, dt: float) -> void:
 	if not _real_audio:
 		return
+	_sample_roof(dt)
 	step_timer = maxf(0.0, step_timer - dt)
 	_jump_guard = maxf(0.0, _jump_guard - dt)
-	wind.volume_db = lerpf(wind.volume_db, -22.0 + minf(speed, 11.0) * 0.73, minf(1.0, dt * 2.0))
+	wind.volume_db = lerpf(wind.volume_db, -22.0 + minf(speed, 11.0) * 0.73 - 11.*_shelter_mix, minf(1.0, dt * 2.0))
 	if not grounded:
 		_ground_ticks -= 1
-		if _ground_ticks == -3 and _jump_guard == 0.0 and (state.contains("起跳") or state.contains("腾空")):
+		if _ground_ticks == -3 and _jump_guard == 0.0 and (state in ["jump","fall"] or state.contains("起跳") or state.contains("腾空")):
 			_play(fx, "jump", -21.0, 1.0)
 		return
-	if _ground_ticks < -13 and _jump_guard == 0.0 and not state.contains("翻滚"):
+	if _ground_ticks < -13 and _jump_guard == 0.0 and not state.contains("翻滚") and state!="roll":
 		_play(fx, "land", -17.0 + minf(4.0, float(-_ground_ticks)*0.10), 0.93)
 		step_timer = 0.16
 	_ground_ticks = 1
-	if state.contains("滑") or state.contains("滚"):
+	if state in ["slide","roll"] or state.contains("滑") or state.contains("滚"):
 		return
 	if speed > 1.18 and step_timer <= 0.0:
 		step_timer = clampf(0.53 - speed * 0.027, 0.24, 0.46)
 		_step_index = (_step_index + (2 if randf() < 0.43 else 1)) % STEP.size()
-		feet.stream = STEP[_step_index]
+		var surface := _surface_at_step()
+		feet.stream = STEP[_step_index] if surface<0 else STORY_STEP[surface][_step_index]
 		feet.pitch_scale = randf_range(0.90, 1.12)
-		feet.volume_db = -20.5 + speed * 0.57
+		feet.volume_db = (-20.5 if surface<0 else -18.5) + speed * 0.57
 		feet.play()
 
 func _play(speaker: AudioStreamPlayer, key: String, gain: float, pitch: float) -> void:
@@ -131,6 +244,14 @@ func _play(speaker: AudioStreamPlayer, key: String, gain: float, pitch: float) -
 
 func play_event(event: String) -> void:
 	if not _real_audio:
+		return
+	if GLIDE_CUES.has(event):
+		var cue: Array = GLIDE_CUES[event]
+		var speaker := feet if bool(cue[2]) else fx
+		speaker.stream = cue[0]
+		speaker.volume_db = float(cue[1])
+		speaker.pitch_scale = 1.0
+		speaker.play()
 		return
 	if event in ["escape_pickup","escape_threat","escape_caught"]:
 		_play(ui,event,-13.0 if event=="escape_caught" else -17.0,1.0)
@@ -175,6 +296,17 @@ func set_chapter(index: int) -> void:
 		score.play()
 
 func _process(dt: float) -> void:
+	if is_instance_valid(_place): _place.mix(dt,_playing)
+	_shelter_mix=lerpf(_shelter_mix,1. if _roofed else 0.,1.-exp(-dt*3.2))
+	for i in _air.size():
+		var speaker:=_air[i]
+		if not speaker.playing: continue
+		var present:=_district_air>=0 and i==_air_slot
+		var v:=(-19. if _playing else -26.)-9.*_shelter_mix if present else -65.
+		speaker.volume_db=lerpf(speaker.volume_db,v,1.-exp(-dt*3.))
+		if not present and speaker.volume_db< -61.:
+			speaker.stop()
+			speaker.stream=null
 	if _pressure >= 0.0 and _real_audio and _pursuit.playing:
 		var target := lerpf(-54.0,-20.0,_pressure*_pressure) if _playing else -62.0
 		_pursuit.volume_db = lerpf(_pursuit.volume_db,target,1.0-exp(-dt*6.0))

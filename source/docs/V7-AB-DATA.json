@@ -1,0 +1,286 @@
+{
+  "unchanged_runtime_files": 212,
+  "stage": {
+    "0": {
+      "anchors": 32,
+      "contacts": 1247,
+      "lifts": 12
+    },
+    "1": {
+      "anchors": 29,
+      "contacts": 1769,
+      "lifts": 3
+    },
+    "2": {
+      "anchors": 27,
+      "contacts": 1571,
+      "lifts": 5
+    }
+  },
+  "comparison": {
+    "0-first-person": {
+      "V6.4": {
+        "draws_median": 324.0,
+        "median_ms": 595.766,
+        "objects_median": 563.0,
+        "p95_ms": 755.489,
+        "p99_ms": 819.808,
+        "primitives_median": 1010332.0,
+        "samples": 36,
+        "texture_bytes": 131704773.0,
+        "wall_avg_fps": 1.60803876445448
+      },
+      "V7": {
+        "draws_median": 385.0,
+        "median_ms": 736.99,
+        "objects_median": 624.0,
+        "p95_ms": 994.076,
+        "p99_ms": 1145.675,
+        "primitives_median": 1184881.0,
+        "samples": 36,
+        "texture_bytes": 155031614.0,
+        "wall_avg_fps": 1.27001275516144
+      }
+    },
+    "0-panorama": {
+      "V6.4": {
+        "draws_median": 352.0,
+        "median_ms": 734.582,
+        "objects_median": 591.0,
+        "p95_ms": 1024.391,
+        "p99_ms": 1137.825,
+        "primitives_median": 1186999.0,
+        "samples": 36,
+        "texture_bytes": 131704773.0,
+        "wall_avg_fps": 1.27468611120071
+      },
+      "V7": {
+        "draws_median": 409.0,
+        "median_ms": 992.328,
+        "objects_median": 648.0,
+        "p95_ms": 1242.304,
+        "p99_ms": 1310.802,
+        "primitives_median": 1413448.0,
+        "samples": 36,
+        "texture_bytes": 155031614.0,
+        "wall_avg_fps": 0.980664590399964
+      }
+    },
+    "0-street": {
+      "V6.4": {
+        "draws_median": 665.0,
+        "median_ms": 1679.446,
+        "objects_median": 900.0,
+        "p95_ms": 2715.925,
+        "p99_ms": 2954.359,
+        "primitives_median": 2470606.0,
+        "samples": 36,
+        "texture_bytes": 131704773.0,
+        "wall_avg_fps": 0.556185263704583
+      },
+      "V7": {
+        "draws_median": 764.0,
+        "median_ms": 1874.826,
+        "objects_median": 999.0,
+        "p95_ms": 2510.846,
+        "p99_ms": 2701.423,
+        "primitives_median": 2853229.0,
+        "samples": 36,
+        "texture_bytes": 155031614.0,
+        "wall_avg_fps": 0.505143639137283
+      }
+    },
+    "1-first-person": {
+      "V6.4": {
+        "draws_median": 125.0,
+        "median_ms": 328.029,
+        "objects_median": 365.0,
+        "p95_ms": 445.962,
+        "p99_ms": 462.008,
+        "primitives_median": 210879.0,
+        "samples": 36,
+        "texture_bytes": 132053672.0,
+        "wall_avg_fps": 2.83929585462805
+      },
+      "V7": {
+        "draws_median": 141.0,
+        "median_ms": 456.662,
+        "objects_median": 381.0,
+        "p95_ms": 606.672,
+        "p99_ms": 649.703,
+        "primitives_median": 321101.0,
+        "samples": 36,
+        "texture_bytes": 154069751.0,
+        "wall_avg_fps": 2.10553096665804
+      }
+    },
+    "1-panorama": {
+      "V6.4": {
+        "draws_median": 188.0,
+        "median_ms": 529.523,
+        "objects_median": 428.0,
+        "p95_ms": 773.149,
+        "p99_ms": 880.135,
+        "primitives_median": 365518.0,
+        "samples": 36,
+        "texture_bytes": 132053672.0,
+        "wall_avg_fps": 1.8122405066662
+      },
+      "V7": {
+        "draws_median": 206.0,
+        "median_ms": 609.471,
+        "objects_median": 446.0,
+        "p95_ms": 777.245,
+        "p99_ms": 799.52,
+        "primitives_median": 515572.0,
+        "samples": 36,
+        "texture_bytes": 154069751.0,
+        "wall_avg_fps": 1.58957759889535
+      }
+    },
+    "1-street": {
+      "V6.4": {
+        "draws_median": 591.0,
+        "median_ms": 1154.757,
+        "objects_median": 827.0,
+        "p95_ms": 1439.702,
+        "p99_ms": 1486.123,
+        "primitives_median": 1469502.0,
+        "samples": 36,
+        "texture_bytes": 132053672.0,
+        "wall_avg_fps": 0.836435171848045
+      },
+      "V7": {
+        "draws_median": 630.0,
+        "median_ms": 1251.213,
+        "objects_median": 866.0,
+        "p95_ms": 1801.422,
+        "p99_ms": 1819.384,
+        "primitives_median": 1571256.0,
+        "samples": 36,
+        "texture_bytes": 154069751.0,
+        "wall_avg_fps": 0.762460430156878
+      }
+    },
+    "2-first-person": {
+      "V6.4": {
+        "draws_median": 634.0,
+        "median_ms": 476.153,
+        "objects_median": 875.0,
+        "p95_ms": 598.129,
+        "p99_ms": 617.317,
+        "primitives_median": 538632.0,
+        "samples": 36,
+        "texture_bytes": 153044939.0,
+        "wall_avg_fps": 2.0068557537307
+      },
+      "V7": {
+        "draws_median": 606.0,
+        "median_ms": 533.659,
+        "objects_median": 847.0,
+        "p95_ms": 680.236,
+        "p99_ms": 790.394,
+        "primitives_median": 642796.0,
+        "samples": 36,
+        "texture_bytes": 187643846.0,
+        "wall_avg_fps": 1.78960863744667
+      }
+    },
+    "2-panorama": {
+      "V6.4": {
+        "draws_median": 576.0,
+        "median_ms": 537.094,
+        "objects_median": 817.0,
+        "p95_ms": 746.713,
+        "p99_ms": 770.614,
+        "primitives_median": 687312.0,
+        "samples": 36,
+        "texture_bytes": 153044939.0,
+        "wall_avg_fps": 1.76900360724405
+      },
+      "V7": {
+        "draws_median": 550.0,
+        "median_ms": 636.481,
+        "objects_median": 791.0,
+        "p95_ms": 708.133,
+        "p99_ms": 708.619,
+        "primitives_median": 870530.0,
+        "samples": 36,
+        "texture_bytes": 187643846.0,
+        "wall_avg_fps": 1.57107353374762
+      }
+    },
+    "2-street": {
+      "V6.4": {
+        "draws_median": 668.0,
+        "median_ms": 791.281,
+        "objects_median": 905.0,
+        "p95_ms": 1073.064,
+        "p99_ms": 1116.158,
+        "primitives_median": 535670.0,
+        "samples": 36,
+        "texture_bytes": 153044939.0,
+        "wall_avg_fps": 1.20687132187107
+      },
+      "V7": {
+        "draws_median": 620.0,
+        "median_ms": 883.672,
+        "objects_median": 857.0,
+        "p95_ms": 1058.826,
+        "p99_ms": 1078.303,
+        "primitives_median": 727426.0,
+        "samples": 36,
+        "texture_bytes": 187643846.0,
+        "wall_avg_fps": 1.0950555352852
+      }
+    },
+    "escape": {
+      "V6.4": {
+        "draws_median": 258.0,
+        "median_ms": 554.047,
+        "objects_median": 315.0,
+        "p95_ms": 679.339,
+        "p99_ms": 753.894,
+        "primitives_median": 431046.0,
+        "samples": 36,
+        "texture_bytes": 103761886.0,
+        "wall_avg_fps": 1.76448653245851
+      },
+      "V7": {
+        "draws_median": 270.0,
+        "median_ms": 810.639,
+        "objects_median": 328.0,
+        "p95_ms": 904.226,
+        "p99_ms": 925.193,
+        "primitives_median": 552566.0,
+        "samples": 36,
+        "texture_bytes": 121583581.0,
+        "wall_avg_fps": 1.26979764434195
+      }
+    },
+    "load-0": {
+      "V6.4": {
+        "wall_ms": 1022
+      },
+      "V7": {
+        "wall_ms": 1158
+      }
+    },
+    "load-1": {
+      "V6.4": {
+        "wall_ms": 1865
+      },
+      "V7": {
+        "wall_ms": 1752
+      }
+    },
+    "load-2": {
+      "V6.4": {
+        "wall_ms": 1479
+      },
+      "V7": {
+        "wall_ms": 2296
+      }
+    }
+  }
+}

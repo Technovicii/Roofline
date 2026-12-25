@@ -1,7 +1,7 @@
 shader_type spatial;
 render_mode diffuse_burley, specular_schlick_ggx;
 
-// Beta 3 / Tideglass. Blender panel tags are packed in UV2.y on load.
+// V7 / Tideglass. Blender panel tags are packed in UV2.y on load.
 // This is an opaque single-pass garment: labels, patterned reinforcements,
 // lenses and the webbing do not draw a second surface or a transparent quad.
 uniform sampler2D threads : repeat_enable, filter_linear_mipmap;
@@ -56,7 +56,12 @@ void fragment() {
 	vec3 c = COLOR.rgb;
 	if (!OUTPUT_IS_SRGB) { c = pow(max(c, vec3(0.0)), vec3(2.2)); }
 	float fabric = float(panel == 1 || panel == 2 || panel == 3 || panel == 6 || panel == 10 || panel == 11 || panel >= 12);
-	vec3 yarn = texture(threads, UV * vec2(9.0, 6.0)).rgb;
+	// V7. Weave follows cut space in metres. Do not reuse one repeat on a
+	// buckle and an entire trouser. Shoulders retain their bias reinforcement.
+	vec2 swatch = (local.xy + local.zz * vec2(.49,-.73)) * 2.54;
+	vec3 grain_sample = texture(threads, swatch).rgb;
+	vec3 yarn = vec3(grain_sample.rg,1.);
+	float wear = grain_sample.b - .5;
 	float rim = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 3.0);
 	float sheen = 0.0;
 	vec3 glint = vec3(0.0);
@@ -69,6 +74,16 @@ void fragment() {
 		sheen = 0.10 * mark.a;
 		float tape = 1.0 - smoothstep(0.001, 0.004, abs(abs(local.x) - 0.106));
 		c *= 1.0 - 0.22 * tape;
+		// Two coated stitch tracks, with filtered gaps instead of fine
+		// geometry. The centre stays clear for the original radio mark.
+		float edge = abs(abs(local.x)-.089);
+		float narrow = 1.-smoothstep(.0006,.0022,edge);
+		float holes = local.y*131.;
+		float eyelet = smoothstep(.2,.75,fract(holes));
+		float far_view = smoothstep(.14,.89,fwidth(holes));
+		c = mix(c,vec3(.81,.63,.34),narrow*mix(eyelet,.46,far_view)*.69);
+		roughness -= .11;
+		roughness += .075*cos(41.*local.y+sin(17.*local.z));
 	} else if (panel == 3) {
 		// Contrasting centre gore in the hood; taper to meet the crown.
 		float hood = abs(local.x) + 0.24 * smoothstep(0.13, 0.30, local.y) * 0.108;
@@ -89,9 +104,12 @@ void fragment() {
 	} else if (panel == 7) {
 		// Mirror-coated wraparound visor. The highlight follows the view,
 		// not the eye socket, and is confined to the curved polariser.
-		float level = reflect(-VIEW, NORMAL).y;
+		vec3 reflected_ray = reflect(-VIEW,NORMAL);
+		float level=dot(reflected_ray,VIEW_MATRIX[1].xyz);
 		vec3 reflected = mix(vec3(0.04, 0.095, 0.15), vec3(0.30, 0.81, 0.90), smoothstep(-0.06, 0.65, level));
-		glint = reflected * 0.53 + vec3(0.49, 0.29, 0.11) * exp(-abs(level + 0.01) * 16.0);
+		glint = reflected * 0.44 + vec3(0.38, 0.24, 0.105) * exp(-abs(level + 0.01) * 11.0);
+		glint += vec3(.05,.088,.13)*smoothstep(-.75,.28,dot(reflected_ray,VIEW_MATRIX[0].xyz));
+		roughness = .229+.062*wear;
 		// A very narrow edge of the sunshade catches the sky as the runner turns.
 		float sky = smoothstep(0.14,0.16,level)-smoothstep(0.19,0.21,level);
 		glint += sky * vec3(0.06,0.11,0.12);
@@ -187,10 +205,13 @@ void fragment() {
 	c *= 1.0+weave_view*flex*(0.085*slope-0.19*pleat*pleat*pleat*pleat);
 	yarn.g += weave_view*flex*0.27*cos(knot);
 	// Directional nap on coated thread; keep dark fabrics legible in shade.
-	c *= 1.0 + (yarn.r + yarn.g - 1.0) * fabric * 0.18;
+	float bias = (local.y + .32*local.x + .23*local.z)*239.;
+	float selvedge=(1.-smoothstep(.18,1.23,fwidth(bias)))*sin(bias*6.283);
+	c *= 1.0 + ((yarn.r + yarn.g - 1.0)*.17 + wear*.64 + .091*selvedge)*fabric;
+	yarn.g += .11*selvedge;
 	ALBEDO = c;
 	EMISSION = glint + c * sheen + fabric * rim * vec3(0.057, 0.082, 0.092);
-	ROUGHNESS = roughness;
+	ROUGHNESS = clamp(roughness - .46 * wear * fabric, .19, .94);
 	METALLIC = UV2.x;
-	NORMAL_MAP = mix(vec3(0.5,0.5,1.0), yarn, 0.30 * fabric);
+	NORMAL_MAP = mix(vec3(0.5,0.5,1.0), yarn, 0.50 * fabric);
 }

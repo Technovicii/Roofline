@@ -1,0 +1,47 @@
+extends "res://tests/v64_receipt_live.gd"
+## Main-scene visual check; controlled placement, not a traversal benchmark.
+func _run() -> void:
+	g=load("res://main.tscn").instantiate()
+	g._save_file="user://qa-face-%d.cfg"%Time.get_ticks_usec()
+	root.add_child(g)
+	await _step(12)
+	s=g.story
+	await _menu(0)
+	await _use("task_a")
+	await _step(20)
+	await _tap(KEY_ENTER)
+	await _use("task_b")
+	await _step(24)
+	_check(s.flow=="console" and is_instance_valid(s.console),"radio at actual tower")
+	if s.flow=="console":
+		var face:Texture2D=s.console._plate
+		_check(is_instance_valid(face),"radio skin present")
+		s.console._plate=null
+		s.console.queue_redraw()
+		await _step(3)
+		_frame("market-flat")
+		s.console._plate=face
+		s.console.queue_redraw()
+		await _step(3)
+		_frame("market-instrument")
+		await _tap(KEY_RIGHT)
+		await _tap(KEY_ESCAPE)
+		await _step(14)
+		_check(s.flow=="play" and s.marks[0][0]==9,"withdrawing keeps roster")
+		await _use("task_b")
+		await _step(18)
+		_check(s.flow=="console" and s.console.pulse==12,"restore exact preset")
+		for _i in 15: await _tap(KEY_RIGHT)
+		await _step(15)
+		_check(s.console.ready_now() and s.console._lamp>.99,"contact indicator locks")
+		_frame("market-tuned")
+		await _tap(KEY_ENTER)
+		await _step(19)
+		_check(s.flow=="dialog" and s.marks[0][0]==15,"mission received")
+		_frame("market-ack")
+	s.leave()
+	await _step(5)
+	g.queue_free()
+	await _step(5)
+	print("V64_DIAL_LIVE %d/%d"%[checks-failed,checks])
+	quit(1 if failed else 0)
